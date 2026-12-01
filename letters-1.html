@@ -134,9 +134,7 @@
         </nav>
 
         <div class="header-actions">
-            <button type="button" class="icon-btn" aria-label="بحث">
-                <span aria-hidden="true">🔍</span>
-            </button>
+           
             <a href="profile.html" class="avatar" aria-label="حسابي">
                 <span aria-hidden="true">🧒</span>
             </a>
@@ -281,138 +279,7 @@
         </section>
     </main>
 
-    <!-- ===== بيانات المستوى =====
-         يقرؤها lesson.js. لإضافة نشاط أو تعديله نغيّر هنا فقط.
-         في مرحلة PHP: تُكتب من قاعدة البيانات بـ json_encode بدل كتابتها يدويًا. -->
-    <script type="application/json" id="level-data">
-    {
-        "kind": "letters",
-        "itemName": "الحرف",
-        "levelId": 1,
-        "nextUrl": "letters-2.html",
-        "items": [
-            {
-                "id": 1,
-                "letter": "أ",
-                "word": "أرنب",
-                "harakat": [
-                    "أَ",
-                    "إِ",
-                    "أُ"
-                ],
-                "image": "i-rabbit",
-                "imageLabel": "أرنب",
-                "coach": "أ مثل أرنب! اضغط على السماعة واسمع صوت الحرف.",
-                "question": {
-                    "type": "picture-choice",
-                    "title": "اختر الصورة التي تبدأ بحرف أ",
-                    "showLabels": true,
-                    "options": [
-                        {
-                            "value": "moon",
-                            "image": "i-moon",
-                            "label": "قمر"
-                        },
-                        {
-                            "value": "rabbit",
-                            "image": "i-rabbit",
-                            "label": "أرنب"
-                        },
-                        {
-                            "value": "apple",
-                            "image": "i-apple",
-                            "label": "تفاحة"
-                        }
-                    ],
-                    "answer": "rabbit"
-                }
-            },
-            {
-                "id": 2,
-                "letter": "ب",
-                "word": "بطة",
-                "harakat": [
-                    "بَ",
-                    "بِ",
-                    "بُ"
-                ],
-                "image": "i-duck",
-                "imageLabel": "بطة",
-                "coach": "ب مثل بطة، مثلي أنا بطبوط! للباء نقطة واحدة تحتها.",
-                "question": {
-                    "type": "missing-letter",
-                    "title": "أي حرف يكمل كلمة بطة؟",
-                    "after": "ـطة",
-                    "options": [
-                        "ت",
-                        "ث",
-                        "ب"
-                    ],
-                    "answer": "ب"
-                }
-            },
-            {
-                "id": 3,
-                "letter": "ت",
-                "word": "تفاحة",
-                "harakat": [
-                    "تَ",
-                    "تِ",
-                    "تُ"
-                ],
-                "image": "i-apple",
-                "imageLabel": "تفاحة",
-                "coach": "ت مثل تفاحة! للتاء نقطتان فوقها.",
-                "question": {
-                    "type": "picture-choice",
-                    "title": "اختر الصورة التي تبدأ بحرف ت",
-                    "showLabels": true,
-                    "options": [
-                        {
-                            "value": "duck",
-                            "image": "i-duck",
-                            "label": "بطة"
-                        },
-                        {
-                            "value": "moon",
-                            "image": "i-moon",
-                            "label": "قمر"
-                        },
-                        {
-                            "value": "apple",
-                            "image": "i-apple",
-                            "label": "تفاحة"
-                        }
-                    ],
-                    "answer": "apple"
-                }
-            },
-            {
-                "id": 4,
-                "letter": "ث",
-                "word": "ثعلب",
-                "harakat": [
-                    "ثَ",
-                    "ثِ",
-                    "ثُ"
-                ],
-                "image": "i-fox",
-                "imageLabel": "ثعلب",
-                "coach": "ث مثل ثعلب! للثاء ثلاث نقاط فوقها. عُدّ النقاط لتعرفه.",
-                "question": {
-                    "type": "find-letter",
-                    "title": "أين حرف ث؟",
-                    "options": [
-                        "ت",
-                        "ث",
-                        "ب"
-                    ],
-                    "answer": "ث"
-                }
-            }
-        ]
-    }
-    </script>
+   
 
     <footer class="site-footer">
         <p>&copy; 2026 بطبوط - تعلّم والعب</p>
