@@ -10,15 +10,14 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+Bhaijaan+2:wght@400;700;800&display=swap">
     <!-- التنسيق المشترك، ثم قالب صفحات الدروس، ثم إضافات الكلمات والجمل -->
-    <link rel="stylesheet" href="css/main-style.css">
+   <link rel="stylesheet" href="css/main-style.css">
     <link rel="stylesheet" href="css/letters.css">
-    <!-- إعادة استخدام إضافات الكلمات (خانات الترتيب والخيارات النصية) -->
+    <!-- إعادة استخدام إضافات الكلمات (شريط الأنشطة والخيارات النصية والفراغ) -->
     <link rel="stylesheet" href="css/words.css">
     <!-- تنسيق الدروس التفاعلية (مشترك بين الكلمات والجمل) -->
     <link rel="stylesheet" href="css/lesson.css">
     <!-- محرّك الدروس المشترك: defer = يعمل بعد تحميل الصفحة -->
-    <script src="js/progress-client.js" defer></script>
-<script src="js/lesson.js" defer></script>
+    <script src="JS/lesson.js" defer></script>
 </head>
 <body class="letters-body words-body interactive-lesson english-lesson">
 
@@ -288,8 +287,140 @@
         </section>
     </main>
 
-    <footer class="site-footer">
-        <p>&copy; 2026 بطبوط - تعلّم والعب</p>
+    <!-- ===== بيانات المستوى =====
+         يقرؤها lesson.js. لإضافة نشاط أو تعديله نغيّر هنا فقط.
+         في مرحلة PHP: تُكتب من قاعدة البيانات بـ json_encode بدل كتابتها يدويًا. -->
+    <script type="application/json" id="level-data">
+    {
+        "kind": "letters",
+        "lang": "en",
+        "itemName": "الحرف",
+        "levelId": 1,
+        "nextUrl": "english-letters-2.html",
+        "items": [
+            {
+                "id": 1,
+                "letter": "A",
+                "big": "Aa",
+                "word": "Apple",
+                "harakat": [
+                    "A",
+                    "a"
+                ],
+                "image": "i-apple",
+                "imageLabel": "تفاحة",
+                "coach": "A مثل Apple، يعني تفاحة! الحرف الكبير A والصغير a.",
+                "question": {
+                    "type": "picture-choice",
+                    "title": "اختر الصورة التي تبدأ بحرف A",
+                    "showLabels": true,
+                    "options": [
+                        {
+                            "value": "duck",
+                            "image": "i-duck",
+                            "label": "Duck"
+                        },
+                        {
+                            "value": "apple",
+                            "image": "i-apple",
+                            "label": "Apple"
+                        },
+                        {
+                            "value": "moon",
+                            "image": "i-moon",
+                            "label": "Moon"
+                        }
+                    ],
+                    "answer": "apple"
+                }
+            },
+            {
+                "id": 2,
+                "letter": "B",
+                "big": "Bb",
+                "word": "Ball",
+                "harakat": [
+                    "B",
+                    "b"
+                ],
+                "image": "i-ball",
+                "imageLabel": "كرة",
+                "coach": "B مثل Ball، يعني كرة! انتبه: B تشبه D وP، لكنها ببطنين.",
+                "question": {
+                    "type": "missing-letter",
+                    "title": "أي حرف يكمل كلمة Ball؟",
+                    "after": "all",
+                    "options": [
+                        "D",
+                        "B",
+                        "P"
+                    ],
+                    "answer": "B"
+                }
+            },
+            {
+                "id": 3,
+                "letter": "C",
+                "big": "Cc",
+                "word": "Cat",
+                "harakat": [
+                    "C",
+                    "c"
+                ],
+                "image": "i-cat",
+                "imageLabel": "قطة",
+                "coach": "C مثل Cat، يعني قطة! الحرف الكبير والصغير لهما نفس الشكل تقريبًا.",
+                "question": {
+                    "type": "picture-choice",
+                    "title": "اختر الصورة التي تبدأ بحرف C",
+                    "showLabels": true,
+                    "options": [
+                        {
+                            "value": "rabbit",
+                            "image": "i-rabbit",
+                            "label": "Rabbit"
+                        },
+                        {
+                            "value": "apple",
+                            "image": "i-apple",
+                            "label": "Apple"
+                        },
+                        {
+                            "value": "cat",
+                            "image": "i-cat",
+                            "label": "Cat"
+                        }
+                    ],
+                    "answer": "cat"
+                }
+            },
+            {
+                "id": 4,
+                "letter": "D",
+                "big": "Dd",
+                "word": "Duck",
+                "harakat": [
+                    "D",
+                    "d"
+                ],
+                "image": "i-duck",
+                "imageLabel": "بطة",
+                "coach": "D مثل Duck، يعني بطة، مثلي أنا! الحرف الصغير d بطنه على اليسار.",
+                "question": {
+                    "type": "find-letter",
+                    "title": "أين الحرف الصغير d؟",
+                    "options": [
+                        "b",
+                        "d",
+                        "p"
+                    ],
+                    "answer": "d"
+                }
+            }
+        ]
+    }
+    </script>
+
     <footer class="site-footer">
         <p>&copy; 2026 بطبوط - تعلّم والعب</p>
     </footer>
