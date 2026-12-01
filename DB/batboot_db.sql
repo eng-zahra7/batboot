@@ -3,9 +3,7 @@
 -- https://www.phpmyadmin.net/
 --
 -- مضيف: 127.0.0.1
--- وقت الجيل: 24 نوفمبر 2026 الساعة 19:32
--- إصدار الخادم: 10.11.16-MariaDB
--- نسخة PHP: 8.3.36
+
 
 SET SQL_MODE = "NO_AUTO_VALUE_ON_ZERO";
 START TRANSACTION;
