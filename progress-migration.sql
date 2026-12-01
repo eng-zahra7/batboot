@@ -23,10 +23,11 @@ UPDATE child_progress cp
 JOIN (
   SELECT child_id,
          SUM(stars_earned) AS total_stars,
+         SUM(CASE WHEN is_completed = 1 THEN correct_answers ELSE 0 END) AS total_points,
          SUM(CASE WHEN is_completed = 1 THEN 1 ELSE 0 END) AS completed_lessons
   FROM child_lesson_progress
   GROUP BY child_id
 ) p ON p.child_id = cp.child_id
 SET cp.total_stars = p.total_stars,
-    cp.current_level = FLOOR(p.total_stars / 200) + 1,
+    cp.current_level = FLOOR(p.total_points / 10) + 1,
     cp.completed_lessons = p.completed_lessons;

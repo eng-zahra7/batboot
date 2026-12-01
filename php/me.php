@@ -45,12 +45,28 @@ $lessonStmt->execute([':child' => $childId]);
 $lessonRows = $lessonStmt->fetchAll();
 $summary = [
     'totalStars' => 0, 'completedUnits' => 0, 'correctAnswers' => 0, 'attempts' => 0,
-    'bySubject' => []
+    'bySubject' => [],
+    'learnedNumbers' => 0,
+    'learnedArabicLetters' => 0,
+    'learnedEnglishLetters' => 0
+];
+$learnedItems = [
+    'numbers' => [],
+    'arabic-letters' => [],
+    'english-letters' => []
 ];
 foreach ($lessonRows as $r) {
     $subjectCode = (string)$r['subject_code'];
     $summary['totalStars'] += (int)$r['stars_earned'];
-    if ((int)$r['is_completed'] === 1) $summary['completedUnits']++;
+    if ((int)$r['is_completed'] === 1) {
+        $summary['completedUnits']++;
+        if (isset($learnedItems[$subjectCode])) {
+            // unit_key يتكرر بين المستويات (question-1 مثلًا)، لذلك نميّز
+            // النشاط باستخدام lesson_code + unit_key حتى لا تندمج حروف مستويات مختلفة.
+            $uniqueUnit = (string)$r['lesson_code'] . "\x1F" . (string)$r['unit_key'];
+            $learnedItems[$subjectCode][$uniqueUnit] = true;
+        }
+    }
     $summary['correctAnswers'] += (int)$r['correct_answers'];
     $summary['attempts'] += (int)$r['attempts'];
     if (!isset($summary['bySubject'][$subjectCode])) {
@@ -61,6 +77,24 @@ foreach ($lessonRows as $r) {
     $summary['bySubject'][$subjectCode]['correctAnswers'] += (int)$r['correct_answers'];
     $summary['bySubject'][$subjectCode]['attempts'] += (int)$r['attempts'];
 }
+// احتساب العناصر المكتملة والفريدة من قاعدة البيانات مباشرة.
+// الأرقام فريدة داخل مقرر الأرقام، أما الحروف فتُميّز بالمستوى لأن
+// unit_key مثل question-1 يتكرر في أكثر من مستوى.
+$learnedStmt = $pdo->prepare("SELECT
+    COUNT(DISTINCT CASE WHEN subject_code = 'numbers'
+        THEN unit_key END) AS learned_numbers,
+    COUNT(DISTINCT CASE WHEN subject_code = 'arabic-letters'
+        THEN CONCAT(lesson_code, CHAR(31), unit_key) END) AS learned_arabic_letters,
+    COUNT(DISTINCT CASE WHEN subject_code = 'english-letters'
+        THEN CONCAT(lesson_code, CHAR(31), unit_key) END) AS learned_english_letters
+    FROM child_lesson_progress
+    WHERE child_id = :child AND is_completed = 1");
+$learnedStmt->execute([':child' => $childId]);
+$learnedCounts = $learnedStmt->fetch() ?: [];
+$summary['learnedNumbers'] = (int)($learnedCounts['learned_numbers'] ?? 0);
+$summary['learnedArabicLetters'] = (int)($learnedCounts['learned_arabic_letters'] ?? 0);
+$summary['learnedEnglishLetters'] = (int)($learnedCounts['learned_english_letters'] ?? 0);
+
 $achievementStmt = $pdo->prepare(
     'SELECT a.achievement_code, a.title, a.description, a.icon, ca.earned_at
      FROM child_achievements ca

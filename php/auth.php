@@ -13,9 +13,8 @@ declare(strict_types=1);
 require_once __DIR__ . '/helpers.php';
 require_once __DIR__ . '/db.php';
 
-// عدد النجوم اللازمة لإكمال مستوى واحد (قيمة العرض في شريط تقدم المستوى بصفحة الملف الشخصي).
-// القيمة 200 مأخوذة من تصميم الصفحة (… / 200)، وليست محفوظة في قاعدة البيانات.
-const STARS_PER_LEVEL = 200;
+// كل إجابة صحيحة محفوظة لأول مرة تمنح نقطة واحدة. كل 10 نقاط تفتح مستوى جديدًا.
+const POINTS_PER_LEVEL = 10;
 
 /* قراءة أعمدة الجدول للتحقق من توافق مخطط قاعدة البيانات. */
 function table_columns(PDO $pdo, string $table): array
@@ -152,15 +151,17 @@ function child_progress(PDO $pdo, int $childId): array
     // المصدر الأساسي هو سجل الوحدات المكتملة، وليس الملخص المخزن أو المتصفح.
     $stmt = $pdo->prepare(
         'SELECT COALESCE(SUM(stars_earned),0) AS total_stars,
+                COALESCE(SUM(CASE WHEN is_completed = 1 THEN correct_answers ELSE 0 END),0) AS total_points,
                 COALESCE(SUM(CASE WHEN is_completed = 1 THEN 1 ELSE 0 END),0) AS completed_lessons
          FROM child_lesson_progress WHERE child_id = :child_id'
     );
     $stmt->execute([':child_id' => $childId]);
     $totals = $stmt->fetch() ?: [];
     $stars = max(0, (int)($totals['total_stars'] ?? 0));
+    $points = max(0, (int)($totals['total_points'] ?? 0));
     $completed = max(0, (int)($totals['completed_lessons'] ?? 0));
-    $level = intdiv($stars, STARS_PER_LEVEL) + 1;
-    $levelXp = $stars % STARS_PER_LEVEL;
+    $level = intdiv($points, POINTS_PER_LEVEL) + 1;
+    $levelXp = $points % POINTS_PER_LEVEL;
 
     $cols = table_columns($pdo, 'child_progress');
     $optional = [];
@@ -174,12 +175,13 @@ function child_progress(PDO $pdo, int $childId): array
         $row = $q->fetch() ?: [];
     }
     return [
-        'totalStars' => $stars, 'currentLevel' => $level,
+        'totalStars' => $stars, 'totalPoints' => $points, 'currentLevel' => $level,
         'streakDays' => max(0, (int)($row['streak_days'] ?? 0)),
         'completedLessons' => $completed,
         'lastActivityDate' => $row['last_activity_date'] ?? null,
-        'levelXp' => $levelXp, 'levelXpMax' => STARS_PER_LEVEL,
-        'levelPercent' => (int)round($levelXp / STARS_PER_LEVEL * 100),
+        'levelXp' => $levelXp, 'levelXpMax' => POINTS_PER_LEVEL,
+        'pointsToNextLevel' => POINTS_PER_LEVEL - $levelXp,
+        'levelPercent' => (int)round($levelXp / POINTS_PER_LEVEL * 100),
     ];
 }
 

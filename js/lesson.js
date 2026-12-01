@@ -440,11 +440,20 @@ function checkAnswer() {
     if (correct) {
         state.solved = true;
         if (!state.results[state.index]?.solved) {
-            state.results[state.index] = { solved: true, firstTry: state.attempts === 1 };
+            state.results[state.index] = { solved: true, firstTry: state.attempts === 1, saved: false };
         }
         showSolved();
-        showFeedback(true, state.attempts === 1 ? 'ممتاز! إجابة صحيحة من أول مرة ⭐' : 'أحسنت! إجابة صحيحة');
-        persistQuestionProgress(state.index).catch(() => {});
+        showFeedback(true, state.attempts === 1 ? 'ممتاز! إجابة صحيحة من أول مرة ⭐' : 'أحسنت! جارٍ حفظ تقدمك...');
+        const savedIndex = state.index;
+        persistQuestionProgress(savedIndex).then(() => {
+            if (state.results[savedIndex]) state.results[savedIndex].saved = true;
+            if (state.index === savedIndex) {
+                showFeedback(true, 'تم حفظ تقدمك بنجاح ⭐');
+                updateButtons();
+            }
+        }).catch(() => {
+            if (state.index === savedIndex) updateButtons();
+        });
         speak(itemText(current()));
         ui.steps.children[state.index].classList.add('is-done');
     } else {
@@ -516,8 +525,12 @@ function updateButtons() {
     ui.prevBtn.disabled = state.index === 0;
 
     if (state.solved) {
-        ui.checkLabel.textContent = isLast ? 'إنهاء المستوى' : 'التالي';
-        ui.checkBtn.disabled = false;
+        const saved = state.results[state.index]?.saved === true;
+        ui.checkLabel.textContent = saved
+            ? (isLast ? 'إنهاء المستوى' : 'التالي')
+            : 'جارٍ حفظ التقدم...';
+        // لا نسمح بمغادرة النشاط قبل تأكيد حفظه في قاعدة البيانات.
+        ui.checkBtn.disabled = !saved;
     } else {
         ui.checkLabel.textContent = 'تحقّق';
         ui.checkBtn.disabled = !state.selected;
@@ -525,6 +538,7 @@ function updateButtons() {
 }
 
 function goNext() {
+    if (!state.results[state.index]?.saved) return;
     if (state.index < ITEMS.length - 1) {
         state.index++;
         renderItem();
@@ -612,7 +626,14 @@ function persistQuestionProgress(index) {
         return Promise.reject(new Error('BatbootProgress unavailable'));
     }
 
-    const subject = ui.page.dataset.subjectId || LEVEL.kind;
+    // لا نستخدم LEVEL.kind كقيمة احتياطية مباشرة؛ save-progress.php
+    // يقبل رموز المقررات الكاملة فقط مثل arabic-letters وenglish-letters.
+    const subject = ui.page.dataset.subjectId || (
+        LEVEL.kind === 'letters' ? (LANG === 'en' ? 'english-letters' : 'arabic-letters') :
+        LEVEL.kind === 'words' ? (LANG === 'en' ? 'english-words' : 'arabic-words') :
+        LEVEL.kind === 'sentences' ? (LANG === 'en' ? 'english-sentences' : 'arabic-sentences') :
+        ''
+    );
     const promise = window.BatbootProgress.save({
         subject_code: subject,
         lesson_code: subject + '-level-' + LEVEL.levelId,
@@ -646,8 +667,10 @@ function showQuestionSaveError(index) {
     retry.addEventListener('click', () => {
         retry.disabled = true;
         persistQuestionProgress(index).then(() => {
+            if (state.results[index]) state.results[index].saved = true;
             retry.remove();
             showFeedback(true, 'تم حفظ تقدمك بنجاح ⭐');
+            if (state.index === index) updateButtons();
         }).catch(() => { retry.disabled = false; });
     });
     ui.panel.append(retry);
@@ -657,7 +680,12 @@ function showQuestionSaveError(index) {
    قاعدة البيانات هي المصدر الأساسي، ويُستخدم localStorage كذاكرة واجهة مساعدة فقط. */
 const PROGRESS_KEY = 'batbout-progress';
 // مفتاح الدرس من الصفحة، مثل: arabic-words أو english-sentences
-const SUBJECT = ui.page.dataset.subjectId || LEVEL.kind;
+const SUBJECT = ui.page.dataset.subjectId || (
+    LEVEL.kind === 'letters' ? (LANG === 'en' ? 'english-letters' : 'arabic-letters') :
+    LEVEL.kind === 'words' ? (LANG === 'en' ? 'english-words' : 'arabic-words') :
+    LEVEL.kind === 'sentences' ? (LANG === 'en' ? 'english-sentences' : 'arabic-sentences') :
+    ''
+);
 
 function loadProgress() {
     try {
@@ -742,7 +770,7 @@ if (window.BatbootProgress && window.BatbootProgress.ready) {
             const id = String(r.unit_key).slice('question-'.length);
             const index = ITEMS.findIndex((item) => String(item.id) === id);
             if (index >= 0 && !state.results[index]?.solved) {
-                state.results[index] = { solved: true, firstTry: Number(r.attempts) === 1 };
+                state.results[index] = { solved: true, firstTry: Number(r.attempts) === 1, saved: true };
             }
         });
         if (rows.length >= ITEMS.length) {

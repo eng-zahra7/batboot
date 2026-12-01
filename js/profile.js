@@ -23,7 +23,7 @@
     var LEVELS_PER_OPERATION = 5;
     var QUESTIONS_PER_LEVEL  = 3;
     var NUMBERS_TOTAL        = 10;
-    var STARS_PER_LEVEL      = 15;
+    var POINTS_PER_LEVEL     = 10;
 
     var NAME_MAX = 20;
 
@@ -168,13 +168,15 @@
         var sub = readOperation(KEYS.subtraction);
         var num = readNumbers();
         var stars = add.stars + sub.stars + num.stars;
+        var points = add.correct + sub.correct + num.correct;
         var opQuestions = LEVELS_PER_OPERATION * QUESTIONS_PER_LEVEL;
         var unitsAll = 2 * opQuestions + NUMBERS_TOTAL;
         return {
             add: add, sub: sub, num: num,
             stars: stars,
-            level: Math.floor(stars / STARS_PER_LEVEL) + 1,
-            xp: stars % STARS_PER_LEVEL,
+            level: Math.floor(points / POINTS_PER_LEVEL) + 1,
+            xp: points % POINTS_PER_LEVEL,
+            points: points,
             lessons: add.completed + sub.completed,
             lessonsAll: 2 * LEVELS_PER_OPERATION,
             percent: Math.round((add.correct + sub.correct + num.learned) / unitsAll * 100),
@@ -303,12 +305,12 @@
     function renderStats(d) {
         setText('#current_level', d.level);
         setText('#level_xp', d.xp);
-        setText('#level_xp_max', STARS_PER_LEVEL);
+        setText('#level_xp_max', POINTS_PER_LEVEL);
         var bar = $('#level_progress');
         if (bar) {
-            bar.max = STARS_PER_LEVEL;
+            bar.max = POINTS_PER_LEVEL;
             bar.value = d.xp;
-            bar.textContent = Math.round(d.xp / STARS_PER_LEVEL * 100) + '%';
+            bar.textContent = Math.round(d.xp / POINTS_PER_LEVEL * 100) + '%';
         }
         setText('#total_stars', d.stars);
         setText('#streak_days', d.streak);

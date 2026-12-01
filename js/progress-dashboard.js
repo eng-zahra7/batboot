@@ -20,10 +20,10 @@
       set('total-stars', st.totalStars || 0);
       set('level-number', p.currentLevel || 1);
       set('level-xp', p.levelXp || 0);
-      set('level-xp-max', p.levelXpMax || 200);
+      set('level-xp-max', p.levelXpMax || 10);
       var bar = document.getElementById('level-progress');
       if (bar) {
-        bar.max = p.levelXpMax || 200;
+        bar.max = p.levelXpMax || 10;
         bar.value = p.levelXp || 0;
       }
       var rows = d.achievements || [];

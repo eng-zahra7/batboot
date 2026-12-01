@@ -107,7 +107,7 @@
         var bar = $('.progress-card progress');
         if (bar) { bar.max = 100; bar.value = p.levelPercent; bar.textContent = p.levelPercent + '%'; }
         var card = $('.progress-card');
-        if (card) { card.title = p.totalStars + ' نجمة • المستوى ' + p.currentLevel; }
+        if (card) { card.title = p.totalStars + ' نجمة • ' + (p.totalPoints || 0) + ' نقطة • المستوى ' + p.currentLevel; }
 
         // أكمل من حيث توقفت: لا يوجد سجل لآخر درس، فنعرض عدد الدروس المكتملة الحقيقي فقط
         var line = $('.continue-card .dash-text p');

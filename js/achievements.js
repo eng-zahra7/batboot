@@ -45,41 +45,58 @@
         earnedRows.forEach((a) => { earned[a.achievement_code] = a; });
 
         const stars = Number(stats.totalStars || progress.totalStars || 0);
-        const xpMax = Number(progress.levelXpMax || 200);
+        const xpMax = Number(progress.levelXpMax || 10);
         const level = Number(progress.currentLevel || 1);
         const xp = Number(progress.levelXp || 0);
         setText('total-stars', stars);
         setText('level-number', level);
         setText('level-xp', xp);
         setText('level-xp-max', xpMax);
+        setText('points-remaining', Number(progress.pointsToNextLevel ?? (xpMax - xp)));
         const bar = $('#level-progress');
         if (bar) {
             bar.max = xpMax;
             bar.value = xp;
             bar.setAttribute('aria-valuenow', String(xp));
+            bar.setAttribute('aria-valuetext', `تقدم المستوى: ${xp} من ${xpMax} نقطة`);
         }
 
         const statsGrid = $('.ach-stats');
         if (statsGrid) {
             const extraStats = [
-                ['stat-levels', String(stats.completedUnits || 0), 'الوحدات المكتملة'],
-                ['stat-correct', String(stats.correctAnswers || 0), 'الإجابات الصحيحة'],
-                ['stat-percent', (stats.attempts ? Math.round((stats.correctAnswers || 0) / stats.attempts * 100) : 0) + '%', 'نسبة الإجابات الصحيحة'],
-                ['stat-numbers', String((stats.bySubject && stats.bySubject.numbers && stats.bySubject.numbers.completedUnits) || 0) + ' / 10', 'الأرقام التي تعلمتها']
+                {
+                    id: 'stat-numbers',
+                    value: Number(stats.learnedNumbers || 0),
+                    label: 'الأرقام التي تعلمتها',
+                    description: 'عدد الأرقام المكتملة في قسم الرياضيات'
+                },
+                {
+                    id: 'stat-arabic-letters',
+                    value: Number(stats.learnedArabicLetters || 0),
+                    label: 'الحروف العربية',
+                    description: 'عدد الحروف العربية التي أكملت تعلمها'
+                },
+                {
+                    id: 'stat-english-letters',
+                    value: Number(stats.learnedEnglishLetters || 0),
+                    label: 'الحروف الإنجليزية',
+                    description: 'عدد الحروف الإنجليزية التي أكملت تعلمها'
+                }
             ];
-            extraStats.forEach(([id, value, label]) => {
-                let card = document.getElementById(id);
+            extraStats.forEach((item) => {
+                let card = document.getElementById(item.id);
                 if (!card) {
                     card = make('article', 'dash-card stat-card');
-                    card.id = id;
+                    card.id = item.id;
                     const text = make('div', 'dash-text stars-text');
-                    text.append(make('strong', 'stars-count', value));
-                    text.append(make('p', '', label));
+                    text.append(make('strong', 'stars-count', item.value));
+                    text.append(make('p', '', item.label));
+                    text.append(make('small', 'stat-description', item.description));
                     card.append(text);
                     statsGrid.append(card);
                 } else {
                     const number = card.querySelector('.stars-count');
-                    if (number) number.textContent = value;
+                    if (number) number.textContent = String(item.value);
                 }
             });
         }
@@ -139,11 +156,6 @@
             });
         }
 
-        // تحديث إحصائيات إضافية إن كانت موجودة في الصفحة.
-        setText('stat-levels', stats.completedUnits || 0);
-        setText('stat-correct', stats.correctAnswers || 0);
-        const all = Math.max(1, Number(stats.completedUnits || 0));
-        setText('stat-percent', Math.round(Number(stats.correctAnswers || 0) / all * 100) + '%');
     }
 
     let loading = false;

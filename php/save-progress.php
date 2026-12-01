@@ -26,11 +26,14 @@ $allowed = ['addition', 'subtraction', 'numbers', 'arabic-letters', 'arabic-word
 if (!in_array($subject, $allowed, true) || $lesson === '' || $unit === '' ||
     strlen($lesson) > 50 || strlen($unit) > 50 ||
     $correct === false || $attempts === false || $firstTry === false || $retry === false ||
-    $correct < 0 || $attempts < $correct || $firstTry < 0 || $retry < 0 ||
+    $correct < 1 || $attempts < $correct || $firstTry < 0 || $retry < 0 ||
     ($firstTry + $retry) > $correct || $correct > 100 || $attempts > 500) {
     json_out(['ok' => false, 'message' => 'بيانات نتيجة الدرس غير صحيحة.'], 422);
 }
 if (!$completed) json_out(['ok' => false, 'message' => 'لا يمكن حفظ وحدة غير مكتملة.'], 422);
+
+// كل طلب صالح هنا يمثل سؤالًا واحدًا أُجيب عنه بشكل صحيح؛ لا نثق بعدد النقاط القادم من المتصفح.
+$correct = 1;
 
 $childId = (int) $child['id'];
 // كل وحدة مكتملة = نجمة واحدة. الرياضيات تحفظ كل سؤال كوحدة مستقلة.
@@ -64,13 +67,15 @@ try {
 
     // إعادة بناء الإجماليات من سجلات الوحدات نفسها؛ لا نجمع القيمة القادمة من المتصفح.
     $sum = $pdo->prepare('SELECT COALESCE(SUM(stars_earned),0) AS stars,
-        SUM(CASE WHEN is_completed = 1 THEN 1 ELSE 0 END) AS completed
+        COALESCE(SUM(CASE WHEN is_completed = 1 THEN correct_answers ELSE 0 END),0) AS points,
+        COALESCE(SUM(CASE WHEN is_completed = 1 THEN 1 ELSE 0 END),0) AS completed
         FROM child_lesson_progress WHERE child_id = :child');
     $sum->execute([':child' => $childId]);
     $totals = $sum->fetch();
     $totalStars = max(0, (int) ($totals['stars'] ?? 0));
+    $totalPoints = max(0, (int) ($totals['points'] ?? 0));
     $completedLessons = max(0, (int) ($totals['completed'] ?? 0));
-    $level = intdiv($totalStars, STARS_PER_LEVEL) + 1;
+    $level = intdiv($totalPoints, POINTS_PER_LEVEL) + 1;
 
     $progressCols = table_columns($pdo, 'child_progress');
     $insertCols = ['child_id', 'total_stars', 'current_level', 'completed_lessons'];
@@ -150,6 +155,7 @@ try {
         'ok' => true,
         'saved' => $savedNew,
         'starsAwarded' => $savedNew ? $stars : 0,
+        'pointsAwarded' => $savedNew ? 1 : 0,
         'progress' => child_progress($pdo, $childId),
         'newAchievements' => $newBadges,
     ]);
