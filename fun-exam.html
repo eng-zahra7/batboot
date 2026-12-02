@@ -10,8 +10,8 @@
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+Bhaijaan+2:wght@400;700;800&display=swap">
     <!-- التنسيق المشترك (الترويسة والأزرار والمتغيرات) ثم تنسيق الاختبار -->
     <link rel="stylesheet" href="css/main-style.css">
-    <link rel="stylesheet" href="css/fun-exam.css">
-    <script src="js/fun-exam.js" defer></script>
+    <link rel="stylesheet" href="css/fun-exam.css?v=3">
+    <script src="JS/fun-exam.js?v=3" defer></script>
 </head>
 <body class="quiz-body">
 
@@ -199,6 +199,22 @@
                 <!-- نتيجة كل مادة مع التوصية -->
                 <ul class="subject-results" id="subject-results"></ul>
 
+                <!-- الدروس المسجّلة للطفل: إضافة (+) وحذف، تُحفظ عبر php/enrollments.php -->
+                <section class="dash-card enrolled-box" aria-labelledby="enrolled-title">
+                    <div class="enrolled-head">
+                        <h3 class="enrolled-title" id="enrolled-title">الدروس المسجّلة للطفل</h3>
+                        <span class="enrolled-count" id="enrolled-count">0</span>
+                    </div>
+                    <p class="enrolled-status" id="enrolled-status" role="status" aria-live="polite"></p>
+                    <ul class="enrolled-list" id="enrolled-list"></ul>
+                    <p class="enrolled-empty" id="enrolled-empty">لا توجد دروس مسجّلة بعد. اضغط <b>+</b> بجانب الدرس لإضافته.</p>
+
+                    <details class="more-lessons">
+                        <summary>إضافة دروس أخرى</summary>
+                        <ul class="more-list" id="more-list"></ul>
+                    </details>
+                </section>
+
                 <div class="result-actions">
                     <a href="main-page.html" class="btn-next quiz-start" id="go-learn">
                         ابدأ التعلّم
@@ -219,7 +235,8 @@
     </main>
 
     <!-- ===== بيانات الاختبار =====
-         يقرؤها placement.js. لتغيير سؤال أو إضافته نعدّل هنا فقط.
+         يقرؤها js/fun-exam.js. كل سؤال مربوط بدرس (lesson) ومهارة (skill)
+         حتى نعرف نقطة الضعف والدرس المناسب عند الخطأ. لتغيير سؤال أو إضافته نعدّل هنا فقط.
          في مرحلة PHP: تُكتب من قاعدة البيانات بـ json_encode. -->
     <script type="application/json" id="quiz-data">
     {
@@ -240,10 +257,68 @@
                 "link": "math.html"
             }
         },
+        "lessons": {
+            "arabic-letters": {
+                "subject": "arabic",
+                "name": "الحروف العربية",
+                "icon": "أ",
+                "link": "letters-1.html"
+            },
+            "arabic-words": {
+                "subject": "arabic",
+                "name": "الكلمات العربية",
+                "icon": "ب",
+                "link": "word-1.html"
+            },
+            "arabic-sentences": {
+                "subject": "arabic",
+                "name": "الجمل العربية",
+                "icon": "ج",
+                "link": "sentences-1.html"
+            },
+            "english-letters": {
+                "subject": "english",
+                "name": "الحروف الإنجليزية",
+                "icon": "A",
+                "link": "english-letters-1.html"
+            },
+            "english-words": {
+                "subject": "english",
+                "name": "الكلمات الإنجليزية",
+                "icon": "B",
+                "link": "english-words-1.html"
+            },
+            "english-sentences": {
+                "subject": "english",
+                "name": "الجمل الإنجليزية",
+                "icon": "C",
+                "link": "english-sentences-1.html"
+            },
+            "numbers": {
+                "subject": "math",
+                "name": "الأرقام",
+                "icon": "1",
+                "link": "numbers.html"
+            },
+            "addition": {
+                "subject": "math",
+                "name": "الجمع",
+                "icon": "+",
+                "link": "addition.html"
+            },
+            "subtraction": {
+                "subject": "math",
+                "name": "الطرح",
+                "icon": "−",
+                "link": "subtraction.html"
+            }
+        },
         "questions": [
             {
                 "id": 1,
                 "subject": "arabic",
+                "lesson": "arabic-letters",
+                "skill": "معرفة الحرف الأول في الكلمة",
                 "type": "choice",
                 "style": "letter",
                 "lang": "ar",
@@ -263,6 +338,8 @@
             {
                 "id": 2,
                 "subject": "arabic",
+                "lesson": "arabic-words",
+                "skill": "قراءة الكلمة ومطابقتها مع الصورة",
                 "type": "choice",
                 "style": "word",
                 "lang": "ar",
@@ -281,6 +358,8 @@
             {
                 "id": 3,
                 "subject": "arabic",
+                "lesson": "arabic-words",
+                "skill": "ترتيب الحروف لتكوين كلمة",
                 "type": "arrange",
                 "style": "letter",
                 "lang": "ar",
@@ -299,6 +378,8 @@
             {
                 "id": 4,
                 "subject": "english",
+                "lesson": "english-letters",
+                "skill": "التعرّف على الحروف الإنجليزية الكبيرة",
                 "type": "choice",
                 "style": "letter",
                 "lang": "en",
@@ -318,6 +399,8 @@
             {
                 "id": 5,
                 "subject": "english",
+                "lesson": "english-words",
+                "skill": "معرفة أسماء الأشياء بالإنجليزية",
                 "type": "choice",
                 "style": "word",
                 "lang": "en",
@@ -337,6 +420,8 @@
             {
                 "id": 6,
                 "subject": "english",
+                "lesson": "english-letters",
+                "skill": "التمييز بين الحرف الكبير والصغير",
                 "type": "choice",
                 "style": "letter",
                 "lang": "en",
@@ -356,6 +441,8 @@
             {
                 "id": 7,
                 "subject": "math",
+                "lesson": "numbers",
+                "skill": "عدّ الأشياء",
                 "type": "choice",
                 "style": "number",
                 "lang": "ar",
@@ -375,6 +462,8 @@
             {
                 "id": 8,
                 "subject": "math",
+                "lesson": "addition",
+                "skill": "جمع عددين صغيرين",
                 "type": "choice",
                 "style": "number",
                 "lang": "ar",
@@ -395,6 +484,8 @@
             {
                 "id": 9,
                 "subject": "math",
+                "lesson": "numbers",
+                "skill": "مقارنة الأعداد",
                 "type": "choice",
                 "style": "number big",
                 "lang": "ar",

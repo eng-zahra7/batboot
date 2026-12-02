@@ -28,7 +28,7 @@ mb_internal_encoding('UTF-8');
 const REG_MIN_AGE = 3;
 const REG_MAX_AGE = 10;
 const REG_MAX_CHILDREN = 4;
-const REG_RELATIONS = ['mother', 'father', 'sister', 'brother', 'other'];
+const REG_RELATIONS = ['guardian', 'teacher'];   // ولي أمر أو معلم
 const REG_GENDERS = ['girl', 'boy'];
 const REG_LANGUAGES = ['ar', 'en'];
 
@@ -305,7 +305,6 @@ function validate_parent(array $input, ?string $existingHash): array
     $phone    = reg_text($input['parent_phone'] ?? '');
     $email    = mb_strtolower(reg_text($input['parent_email'] ?? ''), 'UTF-8');
     $relation = reg_text($input['relation'] ?? '');
-    $other    = reg_text($input['relation_other'] ?? '');
 
     // كلمات السر لا نغيّر فيها شيئًا (لا trim ولا تعديل مسافات)
     $password = is_string($input['parent_password'] ?? null) ? $input['parent_password'] : '';
@@ -338,17 +337,7 @@ function validate_parent(array $input, ?string $existingHash): array
     }
 
     if (!in_array($relation, REG_RELATIONS, true)) {
-        $errors['relation'] = 'اختر صلة القرابة بالطفل';
-    } elseif ($relation === 'other') {
-        if ($other === '') {
-            $errors['relation_other'] = 'حدّد صلة القرابة';
-        } elseif (mb_strlen($other) > 30) {
-            $errors['relation_other'] = 'صلة القرابة طويلة، الحد الأقصى 30 حرفًا';
-        } elseif (preg_match('/\p{C}/u', $other)) {
-            $errors['relation_other'] = 'صلة القرابة تحتوي على رموز غير مسموحة';
-        }
-    } else {
-        $other = '';   // الحقل الإضافي لا معنى له إلا مع "أخرى"
+        $errors['relation'] = 'اختر صلتك بالطفل: ولي أمر أو معلم';
     }
 
     $data = null;
@@ -360,7 +349,7 @@ function validate_parent(array $input, ?string $existingHash): array
             // كلمة السر لا تُحفظ في الجلسة إلا مشفّرة
             'password_hash'  => $newPassword ? password_hash($password, PASSWORD_DEFAULT) : $existingHash,
             'relation'       => $relation,
-            'relation_other' => $relation === 'other' ? $other : null,
+            'relation_other' => null,   // لم يعد هناك خيار "أخرى"
         ];
     }
     return [$data, $errors];

@@ -336,6 +336,18 @@ ALTER TABLE `child_progress`
   ADD CONSTRAINT `fk_progress_child` FOREIGN KEY (`child_id`) REFERENCES `children` (`child_id`) ON DELETE CASCADE ON UPDATE CASCADE;
 COMMIT;
 
+CREATE TABLE IF NOT EXISTS `child_enrolled_lessons` (
+  `enrollment_id` int(11) NOT NULL AUTO_INCREMENT,
+  `child_id`      int(11) NOT NULL,
+  `lesson_code`   varchar(50) NOT NULL,              -- مثل arabic-letters أو addition
+  `source`        varchar(20) NOT NULL DEFAULT 'manual', -- placement = من نتيجة الاختبار، manual = أضافه ولي الأمر
+  `enrolled_at`   timestamp NULL DEFAULT current_timestamp(),
+  PRIMARY KEY (`enrollment_id`),
+  UNIQUE KEY `uq_child_lesson` (`child_id`, `lesson_code`),
+  CONSTRAINT `fk_enrolled_child` FOREIGN KEY (`child_id`)
+    REFERENCES `children` (`child_id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 /*!40101 SET CHARACTER_SET_CLIENT=@OLD_CHARACTER_SET_CLIENT */;
 /*!40101 SET CHARACTER_SET_RESULTS=@OLD_CHARACTER_SET_RESULTS */;
 /*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;

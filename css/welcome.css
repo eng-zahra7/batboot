@@ -1,0 +1,277 @@
+/* =========================================================
+   بطبوط - الصفحة الأولى (index.html)
+   تعتمد على main-style.css: الترويسة والواجهة (hero) وبطاقات المواد
+   والأزرار. هنا فقط الإضافات الجديدة، وكلها مقيّدة بـ .welcome-body
+   ========================================================= */
+
+/* الانتقال الناعم عند الضغط على روابط الأقسام */
+html {
+    scroll-behavior: smooth;
+}
+
+/* لا تختفي العناوين تحت الترويسة عند القفز إليها */
+.welcome-body [id] {
+    scroll-margin-top: 1.5rem;
+}
+
+/* ---------- الواجهة ---------- */
+.welcome-badge {
+    display: inline-block;
+    margin-bottom: 0.4rem;
+    padding: 0.15rem 1rem;
+    font-size: 1rem;
+    font-weight: 800;
+    color: var(--text);
+    background: var(--yellow);
+    border-radius: var(--radius-pill);
+    box-shadow: 0 3px 0 var(--yellow-dark);
+}
+
+.welcome-page .hero .subtitle {
+    max-width: 30ch;
+    margin-bottom: 1rem;
+}
+
+/* ---------- عناوين الأقسام ---------- */
+.welcome-section {
+    margin-top: 2.5rem;
+}
+
+.welcome-title {
+    margin-bottom: 1.2rem;
+    text-align: center;
+    font-size: clamp(1.6rem, 3.5vw, 2.2rem);
+    font-weight: 800;
+    color: var(--text);
+}
+
+/* قسم الدروس: بطاقات المواد بدون تداخل مع الواجهة هنا */
+.welcome-page .lessons-section .subjects {
+    margin: 0 0 1.2rem;
+}
+
+/* ---------- قائمة دروس كل مادة ---------- */
+.lesson-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    width: 100%;
+    margin: 0.4rem 0 0;
+    padding: 0;
+    list-style: none;
+}
+
+.lesson-list li {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 0.45rem 0.8rem;
+    text-align: start;
+    background: #f5f9fd;
+    border-radius: var(--radius-md);
+}
+
+.lesson-name {
+    flex-shrink: 0;
+    min-width: 5.5rem;
+    padding: 0.1rem 0.7rem;
+    font-weight: 800;
+    text-align: center;
+    color: #fff;
+    border-radius: var(--radius-pill);
+}
+
+.lesson-detail {
+    font-size: 0.95rem;
+    line-height: 1.4;
+    color: var(--text-soft);
+}
+
+.subject-arabic .lesson-name  { background: var(--green); }
+.subject-english .lesson-name { background: var(--blue); }
+.subject-math .lesson-name    { background: var(--purple); }
+
+/* ملاحظة اختبار المستوى */
+.exam-note h3 {
+    font-size: 1.25rem;
+    font-weight: 800;
+}
+
+/* ---------- المميزات ---------- */
+.features-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.2rem;
+}
+
+.feature-card {
+    padding: 1.4rem 1.6rem;
+    background: var(--card);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow);
+    border-top: 8px solid var(--yellow);
+}
+
+.feature-parent {
+    border-top-color: var(--blue);
+}
+
+.feature-head {
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+    margin-bottom: 1rem;
+}
+
+.feature-head img {
+    width: 56px;
+    height: 56px;
+    object-fit: contain;
+}
+
+.feature-head-icon {
+    display: grid;
+    place-items: center;
+    width: 56px;
+    height: 56px;
+    font-size: 2rem;
+    background: #e3f0ff;
+    border-radius: var(--radius-md);
+}
+
+.feature-head h3 {
+    font-size: 1.6rem;
+    font-weight: 800;
+}
+
+.feature-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.8rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.feature-list li {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.8rem;
+}
+
+.feature-icon {
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    width: 44px;
+    height: 44px;
+    font-size: 1.4rem;
+    background: #fff6d6;
+    border-radius: 14px;
+}
+
+.feature-parent .feature-icon {
+    background: #e3f0ff;
+}
+
+.feature-list p {
+    line-height: 1.6;
+    color: var(--text-soft);
+}
+
+.feature-list strong {
+    color: var(--text);
+}
+
+/* ---------- البداية: إنشاء حساب وتسجيل دخول ---------- */
+.start-card {
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+    margin-top: 2.5rem;
+    padding: 1.6rem 2rem;
+    background: linear-gradient(135deg, #fff6d6, #ffe9a8);
+    border: 3px solid var(--yellow);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow);
+}
+
+.start-mascot {
+    flex-shrink: 0;
+    width: 150px;
+    height: auto;
+}
+
+.start-text {
+    flex: 1;
+}
+
+.start-text h2 {
+    font-size: clamp(1.6rem, 3.5vw, 2.2rem);
+    font-weight: 800;
+}
+
+.start-text p {
+    font-size: 1.15rem;
+    color: var(--text-soft);
+}
+
+.start-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 0.8rem;
+    min-width: 230px;
+}
+
+.start-actions .btn-next {
+    margin-top: 0;
+    text-decoration: none;
+}
+
+/* ---------- الجوال ---------- */
+@media (max-width: 900px) {
+    .features-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .start-card {
+        flex-direction: column;
+        text-align: center;
+    }
+
+    .start-actions {
+        width: 100%;
+        min-width: 0;
+    }
+
+    .welcome-page .hero .subtitle {
+        max-width: none;
+    }
+
+    /* نجمة صغيرة كانت تقع فوق نص الترحيب على الشاشات الضيقة */
+    .welcome-page .star-3 {
+        display: none;
+    }
+}
+
+@media (max-width: 480px) {
+    .lesson-list li {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 0.2rem;
+    }
+
+    .feature-card {
+        padding: 1.2rem;
+    }
+
+    .start-card {
+        padding: 1.4rem 1.2rem;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    html {
+        scroll-behavior: auto;
+    }
+}

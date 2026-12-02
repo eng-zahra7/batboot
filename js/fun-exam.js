@@ -3,7 +3,8 @@
    9 أسئلة: 3 عربية + 3 إنجليزية + 3 رياضيات.
    كل سؤال له محاولة واحدة لأن الهدف قياس معرفة الطفل،
    وعند الخطأ تظهر الإجابة الصحيحة بلطف.
-   في النهاية: نتيجة كل مادة وتوصية بالمكان المناسب للبدء.
+   في النهاية: نتيجة كل مادة + نقاط الضعف والدرس المناسب لها،
+   مع زر (+) لتسجيل الدرس للطفل وزر حذف (php/enrollments.php).
    ========================================================= */
 
 'use strict';
@@ -12,6 +13,7 @@
 const DATA = JSON.parse(document.getElementById('quiz-data').textContent);
 const QUESTIONS = DATA.questions;
 const SUBJECTS = DATA.subjects;
+const LESSONS = DATA.lessons;
 
 /* ---------- 2) عناصر الصفحة ---------- */
 const $ = (selector) => document.querySelector(selector);
@@ -40,7 +42,12 @@ const ui = {
     resultStars: $('#result-stars'),
     subjectResults: $('#subject-results'),
     retryBtn: $('#retry-btn'),
-    resultsInput: $('#results-input')
+    resultsInput: $('#results-input'),
+    enrolledList: $('#enrolled-list'),
+    enrolledEmpty: $('#enrolled-empty'),
+    enrolledCount: $('#enrolled-count'),
+    enrolledStatus: $('#enrolled-status'),
+    moreList: $('#more-list')
 };
 
 /* ---------- 3) الحالة ---------- */
@@ -48,7 +55,10 @@ const state = {
     index: 0,
     answered: false,
     muted: false,
-    results: []     // لكل سؤال: { id, subject, selected, correct }
+    results: [],    // لكل سؤال: { id, subject, lesson, selected, correct }
+    enrolled: new Map(),   // الدروس المسجّلة: lesson_code => source
+    weak: new Set(),       // الدروس المقترحة من نتيجة الاختبار
+    busy: false
 };
 
 const current = () => QUESTIONS[state.index];
@@ -349,7 +359,7 @@ const PRAISE = ['رائع!', 'ممتاز!', 'أحسنت!', 'بطل!', 'عبقر�
 function finishQuestion(selected, correct) {
     const q = current();
     state.answered = true;
-    state.results[state.index] = { id: q.id, subject: q.subject, selected, correct };
+    state.results[state.index] = { id: q.id, subject: q.subject, lesson: q.lesson, selected, correct };
 
     // تحديث نقطة السؤال الحالي فورًا
     const dot = ui.dots.children[state.index];
@@ -430,7 +440,11 @@ function showResult() {
     }));
     ui.resultStars.setAttribute('aria-label', `${total} نجوم من ${QUESTIONS.length}`);
 
-    // بطاقة لكل مادة: الدرجة + شريط + توصية + رابط
+    // نقاط الضعف: الدروس التي أخطأ الطفل في أسئلتها
+    const weakness = findWeakness();
+    state.weak = new Set(Object.values(weakness).flatMap((list) => list.map((w) => w.code)));
+
+    // بطاقة لكل مادة: الدرجة + شريط + توصية + نقاط الضعف + رابط
     ui.subjectResults.replaceChildren(...Object.entries(SUBJECTS).map(([key, subject]) => {
         const score = scores[key];
         const level = levelFor(score);
@@ -446,8 +460,10 @@ function showResult() {
         const note = el('p', { class: 'sr-note' });
         note.append(el('strong', {}, level.label + ': '), level.note);
 
-        const link = el('a', { href: subject.link, class: 'sr-link' }, 'ابدأ هنا ←');
-        li.append(head, bar, note, link);
+        const weakList = weakness[key];
+        const firstLink = weakList.length ? LESSONS[weakList[0].code].link : subject.link;
+        const link = el('a', { href: firstLink, class: 'sr-link' }, 'ابدأ هنا ←');
+        li.append(head, bar, note, buildWeakBox(weakList), link);
         return li;
     }));
 
@@ -459,10 +475,224 @@ function showResult() {
     ui.main.dataset.testDate = new Date().toISOString().slice(0, 10);
     ui.resultsInput.value = JSON.stringify({ scores, total, answers: state.results });
 
+    renderEnrollment();
     showScreen(ui.result);
     if (total >= 4) burstConfetti();
     soundCorrect();
     speak(ui.resultTitle.textContent);
+}
+
+/* ---------- 10-ب) نقاط الضعف ---------- */
+
+// يجمع الأسئلة الخاطئة حسب الدرس: { arabic: [{ code, skills: [...] }], ... }
+function findWeakness() {
+    const result = {};
+    Object.keys(SUBJECTS).forEach((key) => { result[key] = []; });
+    state.results.forEach((r, i) => {
+        if (r.correct) return;
+        const q = QUESTIONS[i];
+        const list = result[q.subject];
+        let item = list.find((w) => w.code === q.lesson);
+        if (!item) {
+            item = { code: q.lesson, skills: [] };
+            list.push(item);
+        }
+        if (!item.skills.includes(q.skill)) item.skills.push(q.skill);
+    });
+    return result;
+}
+
+// صندوق "يحتاج تقوية في" داخل بطاقة المادة
+function buildWeakBox(weakList) {
+    const box = el('div', { class: 'sr-weak' });
+    if (!weakList.length) {
+        box.classList.add('is-strong');
+        box.append(el('p', { class: 'weak-none' }, '✓ لا توجد نقاط ضعف في هذه المادة'));
+        return box;
+    }
+    box.append(el('h4', { class: 'weak-title' }, 'يحتاج تقوية في:'));
+    const ul = el('ul', { class: 'weak-list' });
+    weakList.forEach((w) => {
+        const lesson = LESSONS[w.code];
+        const item = el('li', { class: 'weak-item' });
+        const text = el('div', { class: 'weak-text' });
+        text.append(el('a', { href: lesson.link, class: 'weak-lesson' }, 'درس ' + lesson.name),
+            el('span', { class: 'weak-skill' }, w.skills.join('، ')));
+        item.append(text, enrollButton(w.code, 'placement'));
+        ul.append(item);
+    });
+    box.append(ul);
+    return box;
+}
+
+/* ---------- 10-ج) الدروس المسجّلة (إضافة / حذف) ---------- */
+
+// زر (+) بجانب الدرس: يضيف الدرس، وإن كان مضافًا يظهر ✓ والضغط يحذفه
+function enrollButton(code, source) {
+    const btn = el('button', { type: 'button', class: 'enroll-btn', dataset: { lesson: code, source } });
+    btn.addEventListener('click', () => {
+        toggleLesson(code, state.enrolled.has(code) ? 'remove' : 'add', source);
+    });
+    paintEnrollButton(btn);
+    return btn;
+}
+
+function paintEnrollButton(btn) {
+    const code = btn.dataset.lesson;
+    const on = state.enrolled.has(code);
+    const name = LESSONS[code].name;
+    btn.classList.toggle('is-added', on);
+    btn.setAttribute('aria-pressed', String(on));
+    btn.setAttribute('aria-label', on ? `حذف درس ${name} من دروس الطفل` : `إضافة درس ${name} لدروس الطفل`);
+    btn.title = on ? 'مُضاف (اضغط للحذف)' : 'إضافة الدرس';
+    btn.textContent = on ? '✓' : '+';
+    btn.disabled = state.busy;
+}
+
+// إعادة رسم كل ما يتعلق بالتسجيل
+function renderEnrollment() {
+    document.querySelectorAll('.enroll-btn').forEach(paintEnrollButton);
+
+    const codes = [...state.enrolled.keys()];
+    ui.enrolledCount.textContent = String(codes.length);
+    ui.enrolledEmpty.hidden = codes.length > 0;
+
+    ui.enrolledList.replaceChildren(...codes.map((code) => {
+        const lesson = LESSONS[code];
+        const li = el('li', { class: `enrolled-item item-${lesson.subject}` });
+        const icon = el('span', { class: 'chip-icon', 'aria-hidden': 'true' }, lesson.icon);
+        const name = el('a', { href: lesson.link, class: 'enrolled-name' }, lesson.name);
+        if (state.weak.has(code)) name.append(el('span', { class: 'enrolled-tag' }, 'مقترح'));
+        const remove = el('button', { type: 'button', class: 'remove-btn', 'aria-label': `حذف درس ${lesson.name}`, title: 'حذف' }, '🗑');
+        remove.disabled = state.busy;
+        remove.addEventListener('click', () => toggleLesson(code, 'remove'));
+        li.append(icon, name, remove);
+        return li;
+    }));
+
+    // باقي الدروس غير المسجّلة: لإضافتها يدويًا
+    const others = Object.keys(LESSONS).filter((code) => !state.enrolled.has(code));
+    ui.moreList.replaceChildren(...others.map((code) => {
+        const lesson = LESSONS[code];
+        const li = el('li', { class: `more-item item-${lesson.subject}` });
+        li.append(el('span', { class: 'chip-icon', 'aria-hidden': 'true' }, lesson.icon),
+            el('span', { class: 'enrolled-name' }, lesson.name),
+            enrollButton(code, 'manual'));
+        return li;
+    }));
+    if (!others.length) ui.moreList.append(el('li', { class: 'more-done' }, 'كل الدروس مسجّلة 🎉'));
+}
+
+function setStatus(text, isError = false) {
+    ui.enrolledStatus.textContent = text;
+    ui.enrolledStatus.classList.toggle('is-error', isError);
+}
+
+// الاتصال بالخادم. إن لم يتوفر (بدون PHP أو بدون دخول) نحفظ في المتصفح مؤقتًا
+const ENROLL_API = 'php/enrollments.php';
+const LOCAL_KEY = 'batboot-enrolled';
+const enrollServer = { csrf: '', online: true };
+
+function applyServerList(data) {
+    if (data.csrf) enrollServer.csrf = data.csrf;
+    state.enrolled = new Map((data.lessons || [])
+        .filter((row) => LESSONS[row.lesson_code])
+        .map((row) => [row.lesson_code, row.source]));
+}
+
+function saveLocal() {
+    try { localStorage.setItem(LOCAL_KEY, JSON.stringify([...state.enrolled])); } catch (e) { /* التخزين غير متاح */ }
+}
+
+function loadLocal() {
+    try {
+        const saved = JSON.parse(localStorage.getItem(LOCAL_KEY) || '[]');
+        state.enrolled = new Map(saved.filter(([code]) => LESSONS[code]));
+    } catch (e) {
+        state.enrolled = new Map();
+    }
+}
+
+async function requestJson(options = {}) {
+    const response = await fetch(ENROLL_API, {
+        credentials: 'same-origin',
+        cache: 'no-store',
+        headers: { Accept: 'application/json', 'X-Requested-With': 'fetch' },
+        ...options
+    });
+    const text = await response.text();
+    let data;
+    try {
+        data = JSON.parse(text);
+    } catch (e) {
+        // الرد ليس JSON: غالبًا تحذير أو خطأ PHP ظهر قبل البيانات
+        console.error('رد enrollments.php:', text);
+        throw new Error(`رد غير صالح من الخادم (${response.status})`);
+    }
+    return { response, data };
+}
+
+async function loadEnrollment() {
+    try {
+        const { response, data } = await requestJson();
+        if (response.status === 401) throw new Error('لم يتم تسجيل الدخول، سجّل الدخول لحفظ الدروس في حساب الطفل.');
+        if (response.status === 404 && !data.message) throw new Error('ملف php/enrollments.php غير موجود.');
+        if (!response.ok || !data.ok) throw new Error(data.message || 'تعذّر تحميل الدروس');
+        applyServerList(data);
+        setStatus(data.child ? `دروس ${data.child.name} تُحفظ في حسابك.` : '');
+    } catch (error) {
+        enrollServer.online = false;
+        loadLocal();
+        setStatus(`${error.message} (تُحفظ الدروس على هذا الجهاز مؤقتًا)`, true);
+    }
+    renderEnrollment();
+}
+
+async function sendChange(action, code, source) {
+    const body = new FormData();
+    body.append('action', action);
+    body.append('lesson_code', code);
+    body.append('source', source);
+    body.append('csrf_token', enrollServer.csrf);
+    return requestJson({ method: 'POST', body });
+}
+
+async function toggleLesson(code, action, source = 'manual') {
+    if (state.busy) return;
+    const name = LESSONS[code].name;
+
+    if (!enrollServer.online) {
+        if (action === 'add') state.enrolled.set(code, source);
+        else state.enrolled.delete(code);
+        saveLocal();
+        renderEnrollment();
+        setStatus(action === 'add' ? `أُضيف درس ${name} (على هذا الجهاز).` : `حُذف درس ${name}.`);
+        return;
+    }
+
+    state.busy = true;
+    renderEnrollment();
+    try {
+        let { response, data } = await sendChange(action, code, source);
+        // انتهت صلاحية رمز CSRF: الخادم يرسل رمزًا جديدًا فنعيد المحاولة مرة واحدة
+        if (response.status === 403 && data.csrf) {
+            enrollServer.csrf = data.csrf;
+            ({ response, data } = await sendChange(action, code, source));
+        }
+        if (response.status === 401) {
+            window.location.href = data.redirect || 'login.html';
+            return;
+        }
+        if (!response.ok || !data.ok) throw new Error(data.message || 'تعذّر الحفظ');
+        applyServerList(data);
+        setStatus(action === 'add' ? `أُضيف درس ${name} لدروس الطفل ✓` : `حُذف درس ${name} من دروس الطفل.`);
+        if (action === 'add') playTones([523, 784]);
+    } catch (error) {
+        setStatus(error.message || 'تعذّر الحفظ، حاول مرة أخرى.', true);
+    } finally {
+        state.busy = false;
+        renderEnrollment();
+    }
 }
 
 /* ---------- 11) الأحداث ---------- */
@@ -483,6 +713,8 @@ ui.muteBtn.addEventListener('click', () => {
     ui.muteBtn.setAttribute('aria-label', state.muted ? 'تشغيل الأصوات' : 'كتم الأصوات');
     ui.muteBtn.firstElementChild.textContent = state.muted ? '🔇' : '🔊';
 });
+
+loadEnrollment();
 
 if ('speechSynthesis' in window) {
     window.speechSynthesis.onvoiceschanged = () => window.speechSynthesis.getVoices();

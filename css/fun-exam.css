@@ -723,6 +723,240 @@
     cursor: pointer;
 }
 
+
+/* ---------- نقاط الضعف داخل بطاقة المادة ---------- */
+.sr-weak {
+    padding: 0.7rem;
+    background: #fff;
+    border: 2px dashed var(--c);
+    border-radius: var(--radius-md);
+}
+
+.sr-weak.is-strong {
+    border-style: solid;
+}
+
+.weak-title {
+    margin: 0 0 0.4rem;
+    font-size: 1rem;
+    font-weight: 800;
+    color: var(--error);
+}
+
+.weak-none {
+    margin: 0;
+    font-weight: 800;
+    color: var(--green);
+}
+
+.weak-list,
+.enrolled-list,
+.more-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.weak-item {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.weak-text {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.weak-lesson {
+    font-weight: 800;
+    color: var(--c);
+    text-decoration: none;
+}
+
+.weak-lesson:hover {
+    text-decoration: underline;
+}
+
+.weak-skill {
+    font-size: 0.9rem;
+    color: var(--text-soft);
+}
+
+/* زر الإضافة (+) / مُضاف (✓) */
+.enroll-btn,
+.remove-btn {
+    display: grid;
+    flex-shrink: 0;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    font-family: inherit;
+    font-size: 1.6rem;
+    font-weight: 800;
+    line-height: 1;
+    color: #fff;
+    cursor: pointer;
+    background: var(--c, var(--green));
+    border: none;
+    border-radius: 50%;
+    box-shadow: 0 4px 0 rgba(0, 0, 0, 0.15);
+    transition: transform 0.15s, filter 0.15s;
+}
+
+.enroll-btn:hover,
+.remove-btn:hover {
+    transform: translateY(-2px);
+}
+
+.enroll-btn.is-added {
+    color: var(--c, var(--green));
+    background: #fff;
+    border: 3px solid currentColor;
+}
+
+.enroll-btn:disabled,
+.remove-btn:disabled {
+    cursor: wait;
+    opacity: 0.6;
+}
+
+.enroll-btn:focus-visible,
+.remove-btn:focus-visible {
+    outline: 3px solid var(--yellow);
+    outline-offset: 2px;
+}
+
+/* ---------- صندوق الدروس المسجّلة ---------- */
+.enrolled-box {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    align-self: stretch;
+    gap: 0.7rem;
+    box-sizing: border-box;
+    width: 100%;
+    padding: 1.1rem;
+    text-align: start;
+}
+
+.enrolled-head {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+}
+
+.enrolled-title {
+    flex: 1;
+    margin: 0;
+    font-size: 1.3rem;
+    font-weight: 800;
+}
+
+.enrolled-count {
+    display: grid;
+    place-items: center;
+    min-width: 36px;
+    height: 36px;
+    padding: 0 0.5rem;
+    font-weight: 800;
+    color: var(--text);
+    background: var(--yellow);
+    border-radius: var(--radius-pill);
+}
+
+.enrolled-status {
+    margin: 0;
+    font-weight: 700;
+    color: var(--green);
+}
+
+.enrolled-status:empty {
+    display: none;
+}
+
+.enrolled-status.is-error {
+    color: var(--orange);
+}
+
+.enrolled-empty {
+    margin: 0;
+    color: var(--text-soft);
+}
+
+.enrolled-item,
+.more-item {
+    --c: var(--green);
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 0.4rem 0.6rem;
+    background: var(--sky-bottom);
+    border-radius: var(--radius-md);
+}
+
+.item-english { --c: var(--blue); }
+.item-math    { --c: var(--purple); }
+
+.enrolled-item .chip-icon,
+.more-item .chip-icon {
+    color: #fff;
+    background: var(--c);
+}
+
+.enrolled-name {
+    flex: 1;
+    font-weight: 800;
+    color: var(--text);
+    text-decoration: none;
+}
+
+a.enrolled-name:hover {
+    color: var(--c);
+}
+
+.enrolled-tag {
+    display: inline-block;
+    margin-inline-start: 0.4rem;
+    line-height: 1.7;
+    padding: 0 0.5rem;
+    font-size: 0.8rem;
+    color: #fff;
+    vertical-align: middle;
+    background: var(--orange);
+    border-radius: var(--radius-pill);
+}
+
+.remove-btn {
+    font-size: 1.2rem;
+    background: var(--error);
+}
+
+.more-lessons summary {
+    width: fit-content;
+    padding: 0.3rem 1rem;
+    font-weight: 800;
+    color: var(--blue);
+    cursor: pointer;
+    background: #e3f0ff;
+    border-radius: var(--radius-pill);
+}
+
+.more-lessons[open] summary {
+    margin-bottom: 0.6rem;
+}
+
+.more-done {
+    font-weight: 700;
+    color: var(--green);
+}
+
 /* ---------- الجوال ---------- */
 @media (max-width: 700px) {
     .quiz-body .site-header {

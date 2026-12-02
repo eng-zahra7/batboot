@@ -16,7 +16,7 @@
 
     <!-- ===== الترويسة: الشعار + مؤشر خطوات التسجيل ===== -->
     <header class="site-header">
-        <a href="main-page.html" class="logo" aria-label="الصفحة الرئيسية لبطبوط">
+        <a href="index.html" class="logo" aria-label="الصفحة الأولى لبطبوط">
             <img src="rec/Glossy Kawaii Chick Head Sticker.png" alt="" width="48" height="48">
             <span class="logo-text">بطبوط</span>
         </a>
@@ -101,37 +101,18 @@
                             aria-pressed="false" aria-label="إظهار كلمة السر">👁</button>
                 </div>
 
-                <!-- صلة القرابة -->
+                <!-- صفة المستخدم: ولي أمر أو معلم -->
                 <fieldset class="form-group choice-group relation-group">
-                    <legend class="group-title">صلة القرابة بالطفل</legend>
+                    <legend class="group-title">صلتك بالطفل</legend>
 
                     <label class="choice">
-                        <input type="radio" name="relation" value="mother" required>
-                        <span>أم</span>
+                        <input type="radio" name="relation" value="guardian" required>
+                        <span>ولي أمر</span>
                     </label>
                     <label class="choice">
-                        <input type="radio" name="relation" value="father">
-                        <span>أب</span>
+                        <input type="radio" name="relation" value="teacher">
+                        <span>معلم</span>
                     </label>
-                    <label class="choice">
-                        <input type="radio" name="relation" value="sister">
-                        <span>أخت</span>
-                    </label>
-                    <label class="choice">
-                        <input type="radio" name="relation" value="brother">
-                        <span>أخ</span>
-                    </label>
-                    <label class="choice">
-                        <input type="radio" name="relation" value="other" id="relation-other">
-                        <span>أخرى</span>
-                    </label>
-
-                    <!-- يظهر هذا الحقل فقط عند اختيار "أخرى" (يتحكم به registration.js) -->
-                    <div class="form-group other-relation">
-                        <label for="relation-other-text">حدّد صلة القرابة</label>
-                        <input type="text" id="relation-other-text" name="relation_other"
-                               placeholder="مثال: جدة، خال، عمة" maxlength="30">
-                    </div>
                 </fieldset>
 
                 <!-- زر التالي -->

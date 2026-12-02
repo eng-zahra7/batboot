@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="بطبوط - تطبيق تعليمي تفاعلي للأطفال من 3 إلى 10 سنوات لتعلّم العربية والإنجليزية والرياضيات باللعب">
+    <title>بطبوط | أهلاً بك</title>
+    <!-- خط Baloo Bhaijaan 2: نفس خط باقي الصفحات -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+Bhaijaan+2:wght@400;700;800&display=swap">
+    <!-- التنسيق المشترك أولًا، ثم إضافات هذه الصفحة فقط -->
+    <link rel="stylesheet" href="css/main-style.css">
+    <link rel="stylesheet" href="css/welcome.css">
+</head>
+<body class="welcome-body">
+
+    <!-- ===== الترويسة: الشعار + روابط أقسام الصفحة ===== -->
+    <header class="site-header">
+        <a href="index.html" class="logo" aria-label="بطبوط - الصفحة الأولى">
+            <img src="rec/Glossy Duckling Blue Badge.png" alt="" width="48" height="48">
+            <span class="logo-text">بطبوط</span>
+        </a>
+
+        <nav class="main-nav" aria-label="أقسام الصفحة">
+            <ul>
+                <li><a href="#lessons-title">الدروس</a></li>
+                <li><a href="#features-title">المميزات</a></li>
+                <li><a href="#start-title">ابدأ الآن</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <main class="home-page welcome-page">
+
+        <!-- ===== 1) الرسالة الترحيبية (نفس واجهة الصفحة الرئيسية) ===== -->
+        <section class="hero" aria-labelledby="hero-title">
+
+            <!-- عناصر زخرفية: سحب ونجوم -->
+            <span class="cloud cloud-1" aria-hidden="true"></span>
+            <span class="cloud cloud-2" aria-hidden="true"></span>
+            <span class="star star-1" aria-hidden="true">★</span>
+            <span class="star star-2" aria-hidden="true">★</span>
+            <span class="star star-3" aria-hidden="true">★</span>
+
+            <div class="hero-content">
+                <p class="welcome-badge">للأطفال من 3 إلى 10 سنوات</p>
+                <h1 id="hero-title">أهلاً بك في بطبوط!</h1>
+                <p class="subtitle">رحلة تعلّم ممتعة مع صديقك البطّ: العربية والإنجليزية والرياضيات، باللعب والصوت والنجوم.</p>
+                <a href="#lessons-title" class="btn-next">
+                    اكتشف بطبوط
+                    <span aria-hidden="true">&darr;</span>
+                </a>
+            </div>
+
+            <figure class="mascot">
+                <img src="rec/Cheerful Backpack Duck Waving.png" alt="بطبوط يلوّح بيده ويحمل حقيبته المدرسية" width="320" height="400">
+            </figure>
+
+            <!-- اللوحة الخشبية -->
+            <div class="sign-board" aria-label="ماذا ستفعل في بطبوط">
+                <ul>
+                    <li>تعلّم</li>
+                    <li>العب</li>
+                    <li>اكتشف</li>
+                    <li>حقّق إنجازات</li>
+                </ul>
+            </div>
+        </section>
+
+        <!-- ===== 2) الدروس: نفس بطاقات المواد مع قائمة دروس كل مادة ===== -->
+        <section class="welcome-section lessons-section" aria-labelledby="lessons-title">
+            <h2 id="lessons-title" class="welcome-title">ماذا يتعلّم طفلك في بطبوط؟</h2>
+
+            <div class="subjects">
+                <!-- اللغة العربية -->
+                <article class="subject-card subject-arabic">
+                    <div class="tiles" aria-hidden="true">
+                        <span class="tile">أ</span>
+                        <span class="tile">ب</span>
+                        <span class="tile">ت</span>
+                    </div>
+                    <h3>اللغة العربية</h3>
+                    <ul class="lesson-list">
+                        <li><span class="lesson-name">الحروف</span> <span class="lesson-detail">28 حرفًا بالنطق والحركات</span></li>
+                        <li><span class="lesson-name">الكلمات</span> <span class="lesson-detail">تهجئة وقراءة كلمات مصوّرة</span></li>
+                        <li><span class="lesson-name">الجمل</span> <span class="lesson-detail">ترتيب الكلمات وإكمال الجملة</span></li>
+                    </ul>
+                </article>
+
+                <!-- اللغة الإنجليزية -->
+                <article class="subject-card subject-english">
+                    <div class="tiles" aria-hidden="true" dir="ltr">
+                        <span class="tile">A</span>
+                        <span class="tile">B</span>
+                        <span class="tile">C</span>
+                    </div>
+                    <h3 lang="en">English</h3>
+                    <ul class="lesson-list">
+                        <li><span class="lesson-name" lang="en">Letters</span> <span class="lesson-detail">26 حرفًا كبيرًا وصغيرًا</span></li>
+                        <li><span class="lesson-name" lang="en">Words</span> <span class="lesson-detail">كلمات بصورها ونطقها</span></li>
+                        <li><span class="lesson-name" lang="en">Sentences</span> <span class="lesson-detail">جمل قصيرة بمعناها بالعربية</span></li>
+                    </ul>
+                </article>
+
+                <!-- الرياضيات -->
+                <article class="subject-card subject-math">
+                    <div class="tiles" aria-hidden="true" dir="ltr">
+                        <span class="tile">1</span>
+                        <span class="tile">2</span>
+                        <span class="tile">3</span>
+                    </div>
+                    <h3>الرياضيات</h3>
+                    <ul class="lesson-list">
+                        <li><span class="lesson-name">الأرقام</span> <span class="lesson-detail">العدّ وكتابة الأرقام</span></li>
+                        <li><span class="lesson-name">الجمع</span> <span class="lesson-detail">5 مستويات حتى عددين من خانتين</span></li>
+                        <li><span class="lesson-name">الطرح</span> <span class="lesson-detail">5 مستويات بالصور ثم بدونها</span></li>
+                    </ul>
+                </article>
+            </div>
+
+            <!-- اختبار تحديد المستوى -->
+            <article class="dash-card exam-note">
+                <span class="dash-icon" aria-hidden="true">🎯</span>
+                <div class="dash-text">
+                    <h3>يبدأ كل طفل من المكان المناسب له</h3>
+                    <p>بعد التسجيل يحلّ الطفل اختبارًا ممتعًا من 9 أسئلة، يقترح بطبوط بعده من أين يبدأ في كل مادة.</p>
+                </div>
+            </article>
+        </section>
+
+        <!-- ===== 3) المميزات: للطفل ولولي الأمر ===== -->
+        <section class="welcome-section" aria-labelledby="features-title">
+            <h2 id="features-title" class="welcome-title">مميزات صُمّمت للطفل ولولي الأمر</h2>
+
+            <div class="features-grid">
+                <!-- للطفل -->
+                <article class="feature-card feature-child" aria-labelledby="child-title">
+                    <div class="feature-head">
+                        <img src="rec/Glossy Kawaii Chick Head Sticker.png" alt="" width="56" height="56">
+                        <h3 id="child-title">للطفل</h3>
+                    </div>
+                    <ul class="feature-list">
+                        <li>
+                            <span class="feature-icon" aria-hidden="true">🎮</span>
+                            <p><strong>تعلّم باللعب:</strong> أنشطة قصيرة وأسئلة متنوعة، ونجمة بعد كل إجابة صحيحة.</p>
+                        </li>
+                        <li>
+                            <span class="feature-icon" aria-hidden="true">🔊</span>
+                            <p><strong>يسمع وينطق:</strong> صوت لكل حرف وكلمة بالعربية والإنجليزية.</p>
+                        </li>
+                        <li>
+                            <span class="feature-icon" aria-hidden="true">🏆</span>
+                            <p><strong>إنجازات وشارات:</strong> نقاط ومستويات تشجّعه على الاستمرار كل يوم.</p>
+                        </li>
+                        <li>
+                            <span class="feature-icon" aria-hidden="true">😊</span>
+                            <p><strong>تشجيع لا عقاب:</strong> عند الخطأ يحاول مرة أخرى، وبطبوط يساعده.</p>
+                        </li>
+                    </ul>
+                </article>
+
+                <!-- لولي الأمر -->
+                <article class="feature-card feature-parent" aria-labelledby="parent-title">
+                    <div class="feature-head">
+                        <span class="feature-head-icon" aria-hidden="true">👨‍👩‍👧</span>
+                        <h3 id="parent-title">لولي الأمر</h3>
+                    </div>
+                    <ul class="feature-list">
+                        <li>
+                            <span class="feature-icon" aria-hidden="true">👥</span>
+                            <p><strong>حساب عائلي واحد:</strong> سجّل حتى 4 أطفال، لكل طفل ملفه الخاص.</p>
+                        </li>
+                        <li>
+                            <span class="feature-icon" aria-hidden="true">📈</span>
+                            <p><strong>متابعة التقدّم:</strong> شاهد تقدّم كل طفل ونجومه في كل مادة.</p>
+                        </li>
+                        <li>
+                            <span class="feature-icon" aria-hidden="true">✏️</span>
+                            <p><strong>تحكّم كامل:</strong> عدّل بيانات أطفالك متى شئت.</p>
+                        </li>
+                        <li>
+                            <span class="feature-icon" aria-hidden="true">🔒</span>
+                            <p><strong>أمان وخصوصية:</strong> كلمة سر مشفّرة، وبيئة آمنة بلا إعلانات.</p>
+                        </li>
+                    </ul>
+                </article>
+            </div>
+        </section>
+
+        <!-- ===== 4) البداية: إنشاء حساب أو تسجيل الدخول ===== -->
+        <section class="start-card" aria-labelledby="start-title">
+            <img class="start-mascot" src="rec/Triumphant Chick with Trophy Sticker.png" alt="بطبوط يرفع كأس الفوز" width="170" height="170">
+            <div class="start-text">
+                <h2 id="start-title">جاهز تبدأ الرحلة؟</h2>
+                <p>أنشئ حسابًا لعائلتك في دقيقة، أو سجّل الدخول لتكمل من حيث توقّفت.</p>
+            </div>
+            <div class="start-actions">
+                <a href="register-parent.html" class="btn-next btn-confirm">
+                    إنشاء حساب
+                    <span aria-hidden="true">&larr;</span>
+                </a>
+                <a href="login.html" class="btn-edit">
+                    تسجيل الدخول
+                </a>
+            </div>
+        </section>
+    </main>
+
+    <footer class="site-footer">
+        <p>&copy; 2026 بطبوط - تعلّم والعب</p>
+    </footer>
+
+</body>
+</html>

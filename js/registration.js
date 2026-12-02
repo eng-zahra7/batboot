@@ -50,7 +50,7 @@ const MAX_AGE = 10;
 
 // نصوص عربية لقيم الحقول (القيم في HTML بالإنجليزية لتناسب قاعدة البيانات)
 const LABELS = {
-    relation: { mother: 'أم', father: 'أب', sister: 'أخت', brother: 'أخ', other: 'أخرى' },
+    relation: { guardian: 'ولي أمر', teacher: 'معلم' },
     gender: { girl: 'بنت', boy: 'ولد' },
     language: { ar: 'العربية', en: 'English' }
 };
@@ -324,8 +324,6 @@ function initParentPage(form) {
     const password = form.querySelector('#parent-password');
     const passwordConfirm = form.querySelector('#parent-password-confirm');
     const relationGroup = form.querySelector('.relation-group');
-    const otherBox = form.querySelector('.other-relation');
-    const otherInput = form.querySelector('#relation-other-text');
     const submitBtn = form.querySelector('.btn-next');
 
     // عند العودة للتعديل تكون كلمة السر محفوظة (مشفّرة) في جلسة PHP،
@@ -352,31 +350,10 @@ function initParentPage(form) {
             key: 'relation',
             input: null,
             box: relationGroup,
-            check: () => (radioValue(form, 'relation') ? '' : 'اختر صلة القرابة بالطفل')
-        },
-        {
-            key: 'relation_other',
-            input: otherInput,
-            box: otherBox,
-            check: () => {
-                if (radioValue(form, 'relation') !== 'other') return '';
-                return otherInput.value.trim() ? '' : 'حدّد صلة القرابة';
-            }
+            check: () => (radioValue(form, 'relation') ? '' : 'اختر صلتك بالطفل: ولي أمر أو معلم')
         }
     ];
     const confirmField = fields.find((f) => f.key === 'parent_password_confirm');
-
-    // --- (1) حقل "أخرى": يظهر ويصبح مطلوبًا فقط عند اختيار "أخرى" ---
-    function updateOtherField() {
-        const isOther = radioValue(form, 'relation') === 'other';
-        otherBox.hidden = !isOther;
-        otherInput.required = isOther;
-        if (!isOther) {
-            otherInput.value = '';
-            clearError(otherBox, otherInput);
-        }
-    }
-    updateOtherField();
 
     // --- (2) الجوال: نقبل الأرقام فقط ونحذف أي شيء آخر أثناء الكتابة ---
     phone.addEventListener('input', () => {
@@ -417,7 +394,6 @@ function initParentPage(form) {
 
     form.querySelectorAll('input[name="relation"]').forEach((radio) => {
         radio.addEventListener('change', () => {
-            updateOtherField();
             clearError(relationGroup);
             refreshButton();
         });
@@ -446,7 +422,6 @@ function initParentPage(form) {
         email.value = saved.email || '';
         const radio = form.querySelector(`input[name="relation"][value="${saved.relation}"]`);
         if (radio) radio.checked = true;
-        otherInput.value = saved.relationOther || '';
 
         keepPassword = Boolean(saved.hasPassword);
         if (keepPassword) {
@@ -455,7 +430,6 @@ function initParentPage(form) {
             passwordConfirm.placeholder = 'اتركها فارغة للإبقاء على كلمة السر الحالية';
         }
 
-        updateOtherField();
         refreshButton();
     });
 
@@ -724,10 +698,8 @@ async function initConfirmPage(form) {
         return;
     }
 
-    // --- (3) تعبئة جدول ولي الأمر بالترتيب: الاسم، الجوال، البريد، القرابة ---
-    const relationText = parent.relation === 'other'
-        ? parent.relationOther
-        : LABELS.relation[parent.relation];
+    // --- (3) تعبئة جدول ولي الأمر بالترتيب: الاسم، الجوال، البريد، الصفة ---
+    const relationText = LABELS.relation[parent.relation] || '';
     const parentCells = document.querySelectorAll('.info-table td');
     const parentValues = [parent.name, parent.phone, parent.email, relationText];
     parentCells.forEach((cell, i) => {
