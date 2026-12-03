@@ -387,3 +387,8 @@
         justify-content: center;
     }
 }
+
+/* إخفاء قسم التقرير بالكامل عن حساب المعلم حتى لو غلبته قواعد عرض الأقسام. */
+#report-actions[hidden] {
+    display: none !important;
+}

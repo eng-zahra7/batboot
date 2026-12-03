@@ -126,10 +126,14 @@
         var main = $('.profile-main');
         if (main) { main.setAttribute('data-child-id', String(c.id)); }
 
-        // تقرير PDF متاح فقط للحساب المسجل بصفة ولي أمر.
+        // تقرير PDF متاح لولي الأمر فقط. نستخدم display:none صراحةً
+        // لأن بعض قواعد CSS الخاصة بـ profile-section قد تتجاوز سلوك hidden.
         var reportActions = $('#report-actions');
         if (reportActions) {
-            reportActions.hidden = data.parentRelationship !== 'guardian';
+            var relationship = String(data.parentRelationship || '').trim().toLowerCase();
+            var isGuardian = relationship === 'guardian';
+            reportActions.hidden = !isGuardian;
+            reportActions.style.setProperty('display', isGuardian ? '' : 'none', 'important');
         }
 
         setText('#child_name', c.name);
@@ -219,9 +223,6 @@
         form.elements['birth_date'].value = c.birthDate;
         form.elements['gender'].value = (c.gender === 'girl') ? 'female' : 'male';   // قيم القائمة في الصفحة: male / female
         form.elements['preferred_language'].value = c.language;
-        var level = form.elements['academic_level'];
-        if (level) { level.value = String(Math.min(6, p.currentLevel)); }
-
         setText('#side_child_name', c.name);
         setText('#side_academic_level', p.currentLevel);
 
