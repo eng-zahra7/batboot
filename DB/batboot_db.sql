@@ -1,11 +1,11 @@
 -- phpMyAdmin SQL Dump
--- version 5.2.3
+-- version 5.2.1
 -- https://www.phpmyadmin.net/
 --
--- مضيف: 127.0.0.1
--- وقت الجيل: 01 ديسمبر 2026 الساعة 12:23
--- إصدار الخادم: 10.11.16-MariaDB
--- نسخة PHP: 8.3.36
+-- Host: 127.0.0.1
+-- Generation Time: Dec 03, 2026 at 11:49 AM
+-- Server version: 10.4.32-MariaDB
+-- PHP Version: 8.2.12
 
 SET SQL_MODE = "NO_AUTO_VALUE_ON_ZERO";
 START TRANSACTION;
@@ -18,13 +18,13 @@ SET time_zone = "+00:00";
 /*!40101 SET NAMES utf8mb4 */;
 
 --
--- قاعدة بيانات: `batboot_db`
+-- Database: `batboot_db`
 --
 
 -- --------------------------------------------------------
 
 --
--- بنية الجدول `achievements`
+-- Table structure for table `achievements`
 --
 
 CREATE TABLE `achievements` (
@@ -36,7 +36,7 @@ CREATE TABLE `achievements` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 --
--- إرجاع أو استيراد بيانات الجدول `achievements`
+-- Dumping data for table `achievements`
 --
 
 INSERT INTO `achievements` (`achievement_id`, `achievement_code`, `title`, `description`, `icon`) VALUES
@@ -51,7 +51,7 @@ INSERT INTO `achievements` (`achievement_id`, `achievement_code`, `title`, `desc
 -- --------------------------------------------------------
 
 --
--- بنية الجدول `children`
+-- Table structure for table `children`
 --
 
 CREATE TABLE `children` (
@@ -67,18 +67,19 @@ CREATE TABLE `children` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 --
--- إرجاع أو استيراد بيانات الجدول `children`
+-- Dumping data for table `children`
 --
 
 INSERT INTO `children` (`child_id`, `parent_id`, `child_name`, `birth_date`, `gender`, `preferred_language`, `profile_image`, `created_at`, `updated_at`) VALUES
 (2, 2, 'لولو', '2023-11-01', 'girl', 'ar', NULL, '2026-11-24 14:21:26', '2026-11-24 14:21:26'),
-(3, 3, 'لمى', '2023-10-01', 'girl', 'ar', NULL, '2026-11-25 10:43:12', '2026-11-25 10:43:12'),
-(4, 3, 'سعد', '2022-05-02', 'boy', 'en', NULL, '2026-11-25 10:43:12', '2026-11-25 10:43:12');
+(4, 4, 'بدر', '2023-01-01', 'boy', 'ar', NULL, '2026-12-01 11:26:18', '2026-12-01 11:26:18'),
+(5, 4, 'منيره', '2018-01-01', 'girl', 'ar', NULL, '2026-12-01 11:26:18', '2026-12-01 11:26:18'),
+(7, 6, 'حسن', '2020-01-01', 'boy', 'ar', NULL, '2026-12-02 10:33:35', '2026-12-02 10:33:35');
 
 -- --------------------------------------------------------
 
 --
--- بنية الجدول `child_achievements`
+-- Table structure for table `child_achievements`
 --
 
 CREATE TABLE `child_achievements` (
@@ -89,18 +90,43 @@ CREATE TABLE `child_achievements` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 --
--- إرجاع أو استيراد بيانات الجدول `child_achievements`
+-- Dumping data for table `child_achievements`
 --
 
 INSERT INTO `child_achievements` (`child_achievement_id`, `child_id`, `achievement_id`, `earned_at`) VALUES
 (12, 2, 1, '2026-11-24 15:21:32'),
 (29, 2, 6, '2026-11-24 15:37:48'),
-(48, 3, 1, '2026-11-25 10:43:57');
+(48, 4, 1, '2026-12-01 11:30:44'),
+(72, 7, 1, '2026-12-03 07:21:58');
 
 -- --------------------------------------------------------
 
 --
--- بنية الجدول `child_lesson_progress`
+-- Table structure for table `child_enrolled_lessons`
+--
+
+CREATE TABLE `child_enrolled_lessons` (
+  `enrollment_id` int(11) NOT NULL,
+  `child_id` int(11) NOT NULL,
+  `lesson_code` varchar(50) NOT NULL,
+  `source` varchar(20) NOT NULL DEFAULT 'manual',
+  `enrolled_at` timestamp NULL DEFAULT current_timestamp()
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+--
+-- Dumping data for table `child_enrolled_lessons`
+--
+
+INSERT INTO `child_enrolled_lessons` (`enrollment_id`, `child_id`, `lesson_code`, `source`, `enrolled_at`) VALUES
+(2, 7, 'english-words', 'placement', '2026-12-02 14:50:17'),
+(3, 7, 'addition', 'placement', '2026-12-02 14:50:23'),
+(4, 7, 'arabic-letters', 'manual', '2026-12-03 07:03:45'),
+(5, 7, 'numbers', 'manual', '2026-12-03 07:09:56');
+
+-- --------------------------------------------------------
+
+--
+-- Table structure for table `child_lesson_progress`
 --
 
 CREATE TABLE `child_lesson_progress` (
@@ -118,7 +144,7 @@ CREATE TABLE `child_lesson_progress` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 --
--- إرجاع أو استيراد بيانات الجدول `child_lesson_progress`
+-- Dumping data for table `child_lesson_progress`
 --
 
 INSERT INTO `child_lesson_progress` (`lesson_progress_id`, `child_id`, `subject_code`, `lesson_code`, `unit_key`, `correct_answers`, `attempts`, `stars_earned`, `is_completed`, `completed_at`, `updated_at`) VALUES
@@ -140,36 +166,29 @@ INSERT INTO `child_lesson_progress` (`lesson_progress_id`, `child_id`, `subject_
 (36, 2, 'numbers', 'numbers', '2', 1, 2, 1, 1, '2026-11-24 18:51:09', '2026-11-24 15:51:09'),
 (37, 2, 'addition', 'addition-level-2', 'question-4+4', 1, 1, 1, 1, '2026-11-24 18:51:19', '2026-11-24 15:51:19'),
 (38, 2, 'subtraction', 'subtraction-level-2', 'question-7-2', 1, 2, 1, 1, '2026-11-24 18:51:29', '2026-11-24 15:51:29'),
-(39, 3, 'arabic-letters', 'arabic-letters-1', '1', 1, 1, 1, 1, '2026-11-25 13:43:57', '2026-11-25 10:43:57'),
-(40, 3, 'arabic-letters', 'arabic-letters-1', '2', 1, 1, 1, 1, '2026-11-25 13:44:00', '2026-11-25 10:44:00'),
-(41, 3, 'arabic-letters', 'arabic-letters-1', '3', 1, 1, 1, 1, '2026-11-25 13:44:03', '2026-11-25 10:44:03'),
-(42, 3, 'arabic-letters', 'arabic-letters-1', '4', 1, 1, 1, 1, '2026-11-25 13:44:07', '2026-11-25 10:44:07'),
-(43, 3, 'arabic-words', 'arabic-words-1', '1', 1, 2, 1, 1, '2026-11-25 13:44:27', '2026-11-25 10:44:27'),
-(44, 3, 'arabic-words', 'arabic-words-1', '2', 1, 1, 1, 1, '2026-11-25 13:44:32', '2026-11-25 10:44:32'),
-(45, 3, 'arabic-words', 'arabic-words-1', '3', 1, 1, 1, 1, '2026-11-25 13:44:34', '2026-11-25 10:44:34'),
-(46, 3, 'arabic-words', 'arabic-words-1', '4', 1, 1, 1, 1, '2026-11-25 13:44:37', '2026-11-25 10:44:37'),
-(47, 3, 'english-letters', 'english-letters-1', '1', 1, 1, 1, 1, '2026-11-25 13:45:17', '2026-11-25 10:45:17'),
-(48, 3, 'english-letters', 'english-letters-1', '2', 1, 1, 1, 1, '2026-11-25 13:45:20', '2026-11-25 10:45:20'),
-(49, 3, 'english-letters', 'english-letters-1', '3', 1, 1, 1, 1, '2026-11-25 13:45:23', '2026-11-25 10:45:23'),
-(50, 3, 'english-letters', 'english-letters-1', '4', 1, 1, 1, 1, '2026-11-25 13:45:27', '2026-11-25 10:45:27'),
-(51, 3, 'english-words', 'english-words-level-1', 'question-1', 1, 1, 1, 1, '2026-11-26 16:30:13', '2026-11-26 13:30:13'),
-(52, 3, 'english-words', 'english-words-level-1', 'question-2', 1, 1, 1, 1, '2026-11-26 16:30:24', '2026-11-26 13:30:24'),
-(53, 3, 'english-words', 'english-words-level-1', 'question-3', 1, 1, 1, 1, '2026-11-26 16:30:29', '2026-11-26 13:30:29'),
-(54, 3, 'english-words', 'english-words-level-1', 'question-4', 1, 1, 1, 1, '2026-11-26 16:30:32', '2026-11-26 13:30:32'),
-(55, 3, 'english-sentences', 'english-sentences-level-1', 'question-1', 1, 1, 1, 1, '2026-11-26 16:30:45', '2026-11-26 13:30:45'),
-(56, 3, 'english-sentences', 'english-sentences-level-1', 'question-2', 1, 1, 1, 1, '2026-11-26 16:30:49', '2026-11-26 13:30:49'),
-(57, 3, 'english-sentences', 'english-sentences-level-1', 'question-3', 1, 2, 1, 1, '2026-11-26 16:30:54', '2026-11-26 13:30:54'),
-(58, 3, 'english-sentences', 'english-sentences-level-1', 'question-4', 1, 1, 1, 1, '2026-11-26 16:30:58', '2026-11-26 13:30:58'),
-(59, 3, 'addition', 'addition-level-1', 'question-1+2', 1, 1, 1, 1, '2026-11-26 16:31:16', '2026-11-26 13:31:16'),
-(60, 3, 'subtraction', 'subtraction-level-1', 'question-4-1', 1, 1, 1, 1, '2026-11-26 16:31:22', '2026-11-26 13:31:22'),
-(61, 3, 'arabic-letters', 'arabic-letters-level-1', 'question-1', 1, 1, 1, 1, '2026-11-26 16:31:29', '2026-11-26 13:31:29'),
-(62, 3, 'arabic-words', 'arabic-words-level-1', 'question-1', 1, 1, 1, 1, '2026-11-26 16:31:35', '2026-11-26 13:31:35'),
-(63, 3, 'arabic-sentences', 'arabic-sentences-level-1', 'question-1', 1, 1, 1, 1, '2026-11-26 16:31:44', '2026-11-26 13:31:44');
+(39, 4, 'arabic-letters', 'arabic-letters-level-1', 'question-1', 1, 1, 1, 1, '2026-12-01 14:30:44', '2026-12-01 11:30:44'),
+(40, 4, 'arabic-letters', 'arabic-letters-level-1', 'question-2', 1, 1, 1, 1, '2026-12-01 14:30:49', '2026-12-01 11:30:49'),
+(41, 4, 'arabic-letters', 'arabic-letters-level-1', 'question-3', 1, 1, 1, 1, '2026-12-01 14:30:56', '2026-12-01 11:30:56'),
+(42, 4, 'arabic-letters', 'arabic-letters-level-1', 'question-4', 1, 1, 1, 1, '2026-12-01 14:31:00', '2026-12-01 11:31:00'),
+(43, 4, 'arabic-words', 'arabic-words-level-1', 'question-1', 1, 1, 1, 1, '2026-12-01 14:31:42', '2026-12-01 11:31:42'),
+(44, 4, 'arabic-words', 'arabic-words-level-1', 'question-2', 1, 1, 1, 1, '2026-12-01 14:31:50', '2026-12-01 11:31:50'),
+(45, 4, 'arabic-words', 'arabic-words-level-1', 'question-3', 1, 1, 1, 1, '2026-12-01 14:31:55', '2026-12-01 11:31:55'),
+(46, 4, 'arabic-words', 'arabic-words-level-1', 'question-4', 1, 1, 1, 1, '2026-12-01 14:31:59', '2026-12-01 11:31:59'),
+(47, 4, 'numbers', 'numbers', '1', 1, 1, 1, 1, '2026-12-01 14:32:55', '2026-12-01 11:32:55'),
+(48, 4, 'numbers', 'numbers', '2', 1, 1, 1, 1, '2026-12-01 14:33:12', '2026-12-01 11:33:12'),
+(49, 4, 'numbers', 'numbers', '3', 1, 1, 1, 1, '2026-12-01 14:33:26', '2026-12-01 11:33:26'),
+(50, 4, 'numbers', 'numbers', '4', 1, 1, 1, 1, '2026-12-01 14:33:39', '2026-12-01 11:33:39'),
+(63, 7, 'numbers', 'numbers', '1', 1, 1, 1, 1, '2026-12-03 10:21:58', '2026-12-03 07:21:58'),
+(64, 7, 'numbers', 'numbers', '2', 1, 2, 1, 1, '2026-12-03 10:22:17', '2026-12-03 07:22:17'),
+(65, 7, 'numbers', 'numbers', '3', 1, 1, 1, 1, '2026-12-03 10:22:28', '2026-12-03 07:22:28'),
+(66, 7, 'addition', 'addition-level-1', 'question-2+3', 1, 1, 1, 1, '2026-12-03 10:29:53', '2026-12-03 07:29:53'),
+(67, 7, 'addition', 'addition-level-1', 'question-1+4', 1, 1, 1, 1, '2026-12-03 10:30:00', '2026-12-03 07:30:00'),
+(68, 7, 'addition', 'addition-level-1', 'question-2+2', 1, 1, 1, 1, '2026-12-03 10:30:06', '2026-12-03 07:30:06');
 
 -- --------------------------------------------------------
 
 --
--- بنية الجدول `child_progress`
+-- Table structure for table `child_progress`
 --
 
 CREATE TABLE `child_progress` (
@@ -185,18 +204,19 @@ CREATE TABLE `child_progress` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 --
--- إرجاع أو استيراد بيانات الجدول `child_progress`
+-- Dumping data for table `child_progress`
 --
 
 INSERT INTO `child_progress` (`progress_id`, `child_id`, `total_stars`, `current_level`, `completed_lessons`, `streak_days`, `last_activity_date`, `created_at`, `updated_at`) VALUES
 (12, 2, 42, 1, 18, 0, '2026-11-24', '2026-11-24 14:21:26', '2026-11-24 15:51:29'),
-(39, 3, 25, 1, 25, 0, '2026-11-26', '2026-11-25 10:43:12', '2026-11-26 13:31:44'),
-(40, 4, 0, 1, 0, 0, NULL, '2026-11-25 10:43:12', '2026-11-25 10:43:12');
+(40, 4, 12, 1, 12, 0, '2026-12-01', '2026-12-01 11:26:18', '2026-12-01 11:33:39'),
+(41, 5, 0, 1, 0, 0, NULL, '2026-12-01 11:26:18', '2026-12-01 11:26:18'),
+(67, 7, 6, 1, 6, 0, '2026-12-03', '2026-12-02 10:33:35', '2026-12-03 07:30:06');
 
 -- --------------------------------------------------------
 
 --
--- بنية الجدول `parents`
+-- Table structure for table `parents`
 --
 
 CREATE TABLE `parents` (
@@ -211,34 +231,36 @@ CREATE TABLE `parents` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 --
--- إرجاع أو استيراد بيانات الجدول `parents`
+-- Dumping data for table `parents`
 --
 
 INSERT INTO `parents` (`parent_id`, `full_name`, `email`, `password`, `phone`, `created_at`, `relationship`, `relationship_other`) VALUES
 (1, 'محمد', 'mohammed@gmail.com', '$2y$10$gHyLd2jhQIR4OZjxubWZGePl/fbR/fF7yUkWuaH4V2pzhdysRcWgy', '0512345678', '2026-11-24 11:44:10', 'father', NULL),
 (2, 'فاطمه', 'f@gmail.com', '$2y$10$b0Q8SGCKSfBu2yEWYE.ED.00oeEe6iFEmxSvgWNwTLsluNlRqsliG', '0511223344', '2026-11-24 14:21:26', 'mother', NULL),
-(3, 'نوره', 'n@gmail.com', '$2y$10$sLu11YEjazamZG9v9sowBusAtbpkTmH7reC4MtwXqRmgrPZabghCi', '0577777777', '2026-11-25 10:43:12', 'sister', NULL);
+(3, 'ساره', 'sara@icloud.com', '$2y$10$.NCulZXRdiCIwBHL/hDlYuZewlR3XbW/rH4uGk4nT/XC5g.P3sVB6', '0504499873', '2026-11-25 10:02:08', 'mother', NULL),
+(4, 'الهنوف', 'hnof@gmail.com', '$2y$10$sT2g2TBr2fNkaoiL9qbPLOQVFaxzI8fD49rOhQYPoUqXS219iisIe', '0508877438', '2026-12-01 11:26:18', 'sister', NULL),
+(6, 'sar', 'sar@gmail.com', '$2y$10$Sc2vWbtHUZKjZEjQfoTBWudonY7U5mlqa/an7KsbEocru02c41oFG', '0504499444', '2026-12-02 10:33:35', 'guardian', NULL);
 
 --
 -- Indexes for dumped tables
 --
 
 --
--- فهارس للجدول `achievements`
+-- Indexes for table `achievements`
 --
 ALTER TABLE `achievements`
   ADD PRIMARY KEY (`achievement_id`),
   ADD UNIQUE KEY `uq_achievement_code` (`achievement_code`);
 
 --
--- فهارس للجدول `children`
+-- Indexes for table `children`
 --
 ALTER TABLE `children`
   ADD PRIMARY KEY (`child_id`),
   ADD KEY `fk_children_parents` (`parent_id`);
 
 --
--- فهارس للجدول `child_achievements`
+-- Indexes for table `child_achievements`
 --
 ALTER TABLE `child_achievements`
   ADD PRIMARY KEY (`child_achievement_id`),
@@ -246,21 +268,28 @@ ALTER TABLE `child_achievements`
   ADD KEY `fk_child_achievements_achievement` (`achievement_id`);
 
 --
--- فهارس للجدول `child_lesson_progress`
+-- Indexes for table `child_enrolled_lessons`
+--
+ALTER TABLE `child_enrolled_lessons`
+  ADD PRIMARY KEY (`enrollment_id`),
+  ADD UNIQUE KEY `uq_child_lesson` (`child_id`,`lesson_code`);
+
+--
+-- Indexes for table `child_lesson_progress`
 --
 ALTER TABLE `child_lesson_progress`
   ADD PRIMARY KEY (`lesson_progress_id`),
   ADD UNIQUE KEY `uq_child_lesson_unit` (`child_id`,`subject_code`,`lesson_code`,`unit_key`);
 
 --
--- فهارس للجدول `child_progress`
+-- Indexes for table `child_progress`
 --
 ALTER TABLE `child_progress`
   ADD PRIMARY KEY (`progress_id`),
   ADD UNIQUE KEY `uq_child_progress` (`child_id`);
 
 --
--- فهارس للجدول `parents`
+-- Indexes for table `parents`
 --
 ALTER TABLE `parents`
   ADD PRIMARY KEY (`parent_id`),
@@ -280,73 +309,73 @@ ALTER TABLE `achievements`
 -- AUTO_INCREMENT for table `children`
 --
 ALTER TABLE `children`
-  MODIFY `child_id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=5;
+  MODIFY `child_id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=8;
 
 --
 -- AUTO_INCREMENT for table `child_achievements`
 --
 ALTER TABLE `child_achievements`
-  MODIFY `child_achievement_id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=74;
+  MODIFY `child_achievement_id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=78;
+
+--
+-- AUTO_INCREMENT for table `child_enrolled_lessons`
+--
+ALTER TABLE `child_enrolled_lessons`
+  MODIFY `enrollment_id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=6;
 
 --
 -- AUTO_INCREMENT for table `child_lesson_progress`
 --
 ALTER TABLE `child_lesson_progress`
-  MODIFY `lesson_progress_id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=64;
+  MODIFY `lesson_progress_id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=69;
 
 --
 -- AUTO_INCREMENT for table `child_progress`
 --
 ALTER TABLE `child_progress`
-  MODIFY `progress_id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=67;
+  MODIFY `progress_id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=74;
 
 --
 -- AUTO_INCREMENT for table `parents`
 --
 ALTER TABLE `parents`
-  MODIFY `parent_id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=4;
+  MODIFY `parent_id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=7;
 
 --
--- القيود المفروضة على الجداول الملقاة
+-- Constraints for dumped tables
 --
 
 --
--- قيود الجداول `children`
+-- Constraints for table `children`
 --
 ALTER TABLE `children`
   ADD CONSTRAINT `fk_children_parents` FOREIGN KEY (`parent_id`) REFERENCES `parents` (`parent_id`) ON DELETE CASCADE;
 
 --
--- قيود الجداول `child_achievements`
+-- Constraints for table `child_achievements`
 --
 ALTER TABLE `child_achievements`
   ADD CONSTRAINT `fk_child_achievements_achievement` FOREIGN KEY (`achievement_id`) REFERENCES `achievements` (`achievement_id`) ON DELETE CASCADE ON UPDATE CASCADE,
   ADD CONSTRAINT `fk_child_achievements_child` FOREIGN KEY (`child_id`) REFERENCES `children` (`child_id`) ON DELETE CASCADE ON UPDATE CASCADE;
 
 --
--- قيود الجداول `child_lesson_progress`
+-- Constraints for table `child_enrolled_lessons`
+--
+ALTER TABLE `child_enrolled_lessons`
+  ADD CONSTRAINT `fk_enrolled_child` FOREIGN KEY (`child_id`) REFERENCES `children` (`child_id`) ON DELETE CASCADE;
+
+--
+-- Constraints for table `child_lesson_progress`
 --
 ALTER TABLE `child_lesson_progress`
   ADD CONSTRAINT `fk_lesson_progress_child` FOREIGN KEY (`child_id`) REFERENCES `children` (`child_id`) ON DELETE CASCADE ON UPDATE CASCADE;
 
 --
--- قيود الجداول `child_progress`
+-- Constraints for table `child_progress`
 --
 ALTER TABLE `child_progress`
   ADD CONSTRAINT `fk_progress_child` FOREIGN KEY (`child_id`) REFERENCES `children` (`child_id`) ON DELETE CASCADE ON UPDATE CASCADE;
 COMMIT;
-
-CREATE TABLE IF NOT EXISTS `child_enrolled_lessons` (
-  `enrollment_id` int(11) NOT NULL AUTO_INCREMENT,
-  `child_id`      int(11) NOT NULL,
-  `lesson_code`   varchar(50) NOT NULL,              -- مثل arabic-letters أو addition
-  `source`        varchar(20) NOT NULL DEFAULT 'manual', -- placement = من نتيجة الاختبار، manual = أضافه ولي الأمر
-  `enrolled_at`   timestamp NULL DEFAULT current_timestamp(),
-  PRIMARY KEY (`enrollment_id`),
-  UNIQUE KEY `uq_child_lesson` (`child_id`, `lesson_code`),
-  CONSTRAINT `fk_enrolled_child` FOREIGN KEY (`child_id`)
-    REFERENCES `children` (`child_id`) ON DELETE CASCADE
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 /*!40101 SET CHARACTER_SET_CLIENT=@OLD_CHARACTER_SET_CLIENT */;
 /*!40101 SET CHARACTER_SET_RESULTS=@OLD_CHARACTER_SET_RESULTS */;
