@@ -10,7 +10,9 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+Bhaijaan+2:wght@400;700;800&display=swap">
     <link rel="stylesheet" href="css/main-style.css">
-    <script src="js/child-data.js"></script>
+    <link rel="stylesheet" href="css/home-lessons.css?v=1">
+    <script src="JS/child-data.js"></script>
+    <script src="JS/home-lessons.js?v=1" defer></script>
 </head>
 <body>
 
@@ -51,7 +53,7 @@
             <div class="hero-content">
                 <h1 id="hero-title">مرحباً يا بطل!</h1>
                 <p class="subtitle">لنستكشف عالم المعرفة معاً</p>
-                <a href="fun-exam.html" class="btn-next">
+                <a href="#my-lessons-title" class="btn-next">
                     ابدأ التعلّم
                     <span aria-hidden="true">&larr;</span>
                 </a>
@@ -70,80 +72,78 @@
             </div>
         </section>
 
-        <!-- ===== بطاقات المواد ===== -->
-        <section class="subjects" aria-labelledby="subjects-title">
-            <h2 id="subjects-title" class="visually-hidden">المواد التعليمية</h2>
-
-            <!-- اللغة العربية -->
-            <article class="subject-card subject-arabic">
-                <div class="tiles" aria-hidden="true">
-                    <span class="tile">أ</span>
-                    <span class="tile">ب</span>
-                    <span class="tile">ت</span>
-                </div>
-                <h3>اللغة العربية</h3>
-                <p class="subject-topics">الحروف • الكلمات • الجمل</p>
-                <a href="arabic.html" class="subject-btn" aria-label="ابدأ دروس اللغة العربية">
-                    <span aria-hidden="true">&larr;</span>
-                </a>
-            </article>
-
-            <!-- اللغة الإنجليزية -->
-            <article class="subject-card subject-english" lang="en" dir="ltr">
-                <div class="tiles" aria-hidden="true">
-                    <span class="tile">A</span>
-                    <span class="tile">B</span>
-                    <span class="tile">C</span>
-                </div>
-                <h3>English</h3>
-                <p class="subject-topics">Alphabet • Words • Sentences</p>
-                <a href="english.html" class="subject-btn" aria-label="Start English lessons">
-                    <span aria-hidden="true">&rarr;</span>
-                </a>
-            </article>
-
-            <!-- الرياضيات -->
-            <article class="subject-card subject-math">
-                <div class="tiles" aria-hidden="true">
-                    <span class="tile">1</span>
-                    <span class="tile">2</span>
-                    <span class="tile">3</span>
-                </div>
-                <h3>الرياضيات</h3>
-                <p class="subject-topics">الأعداد • الجمع • الطرح</p>
-                <a href="math.html" class="subject-btn" aria-label="ابدأ دروس الرياضيات">
-                    <span aria-hidden="true">&larr;</span>
-                </a>
-            </article>
+        <!-- ===== 1) الدروس المسجّلة للطفل: متابعة + حذف =====
+             يملؤها JS/home-lessons.js من php/enrollments.php -->
+        <section class="home-panel my-lessons" aria-labelledby="my-lessons-title">
+            <div class="panel-head">
+                <h2 id="my-lessons-title" class="section-title">دروسي</h2>
+                <span class="panel-count" id="my-count">0</span>
+            </div>
+            <p class="panel-status" id="lessons-status" role="status" aria-live="polite"></p>
+            <ul class="lesson-grid" id="my-lessons"></ul>
+            <p class="panel-empty" id="my-empty" hidden>
+                لم تسجّل في أي درس بعد. اختر درسًا من القائمة بالأسفل واضغط «أضف هذا الدرس».
+            </p>
         </section>
 
-        <!-- ===== التقدّم والمتابعة ===== -->
-        <section class="dashboard" aria-label="تقدّمك في التعلّم">
+        <!-- ===== 2) الدروس غير المسجّلة: إضافة ===== -->
+        <section class="home-panel other-lessons" aria-labelledby="other-lessons-title">
+            <div class="panel-head">
+                <h2 id="other-lessons-title" class="section-title">دروس يمكنك إضافتها</h2>
+            </div>
+            <ul class="lesson-grid" id="other-lessons"></ul>
+            <p class="panel-empty" id="other-empty" hidden>رائع! أنت مسجّل في كل الدروس 🎉</p>
+        </section>
 
-            <!-- أكمل من حيث توقفت -->
-            <article class="dash-card continue-card">
-                <span class="dash-icon" aria-hidden="true">📖</span>
+        <!-- ===== 3) مستوى الطفل ونجومه (يملؤها js/child-data.js) ===== -->
+        <section class="dashboard" aria-label="مستواك ونجومك">
+            <article class="dash-card stars-card">
+                <span class="dash-icon" aria-hidden="true">⭐</span>
                 <div class="dash-text">
-                    <h2>أكمل من حيث توقفت</h2>
-                    <p>حرف ب • اللغة العربية</p>
+                    <h2>نجومي</h2>
+                    <p><strong id="home_stars">0</strong> نجمة جمعتها</p>
                 </div>
-                <a href="arabic.html#letter-ba" class="subject-btn" aria-label="أكمل درس حرف ب">
-                    <span aria-hidden="true">&larr;</span>
-                </a>
             </article>
 
-            <!-- متابعة التعلم -->
             <article class="dash-card progress-card">
                 <img src="rec/Glossy Kawaii Chick Head Sticker.png" alt="" class="dash-avatar" width="64" height="64">
                 <div class="dash-text">
                     <div class="progress-head">
-                        <h2 id="progress-title">متابعتك للتعلّم</h2>
-                        <p><strong>45%</strong> من المستوى</p>
+                        <h2 id="progress-title">المستوى <span id="home_level">1</span></h2>
+                        <p><strong>0%</strong> من المستوى</p>
                     </div>
-                    <progress class="progress-bar" value="45" max="100" aria-labelledby="progress-title">45%</progress>
+                    <progress class="progress-bar" value="0" max="100" aria-labelledby="progress-title">0%</progress>
                 </div>
             </article>
         </section>
+
+        <!-- نافذة تأكيد الحذف -->
+        <dialog class="confirm-dialog" id="remove-dialog" aria-labelledby="remove-title">
+            <form method="dialog">
+                <span class="confirm-icon" aria-hidden="true">⚠️</span>
+                <h2 id="remove-title">حذف الدرس؟</h2>
+                <p id="remove-text">هل تريد حذف هذا الدرس من دروسك؟</p>
+                <div class="confirm-actions">
+                    <button type="submit" value="yes" class="lesson-btn lesson-remove">نعم، احذف</button>
+                    <button type="submit" value="no" class="lesson-btn lesson-cancel" autofocus>إلغاء</button>
+                </div>
+            </form>
+        </dialog>
+
+        <!-- قائمة كل دروس بطبوط (نفس الرموز في php/enrollments.php) -->
+        <script type="application/json" id="lessons-data">
+        {
+            "arabic-letters":    { "subject": "arabic",  "subjectName": "اللغة العربية", "name": "الحروف العربية",    "icon": "أ", "link": "letters-1.html" },
+            "arabic-words":      { "subject": "arabic",  "subjectName": "اللغة العربية", "name": "الكلمات العربية",   "icon": "ب", "link": "word-1.html" },
+            "arabic-sentences":  { "subject": "arabic",  "subjectName": "اللغة العربية", "name": "الجمل العربية",     "icon": "ج", "link": "sentences-1.html" },
+            "english-letters":   { "subject": "english", "subjectName": "English",       "name": "الحروف الإنجليزية", "icon": "A", "link": "english-letters-1.html" },
+            "english-words":     { "subject": "english", "subjectName": "English",       "name": "الكلمات الإنجليزية", "icon": "B", "link": "english-words-1.html" },
+            "english-sentences": { "subject": "english", "subjectName": "English",       "name": "الجمل الإنجليزية",  "icon": "C", "link": "english-sentences-1.html" },
+            "numbers":           { "subject": "math",    "subjectName": "الرياضيات",     "name": "الأرقام",           "icon": "1", "link": "numbers.html" },
+            "addition":          { "subject": "math",    "subjectName": "الرياضيات",     "name": "الجمع",             "icon": "+", "link": "addition.html" },
+            "subtraction":       { "subject": "math",    "subjectName": "الرياضيات",     "name": "الطرح",             "icon": "−", "link": "subtraction.html" }
+        }
+        </script>
     </main>
 
     <footer class="site-footer">

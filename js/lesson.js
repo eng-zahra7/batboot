@@ -441,6 +441,7 @@ function checkAnswer() {
         state.solved = true;
         if (!state.results[state.index]?.solved) {
             state.results[state.index] = { solved: true, firstTry: state.attempts === 1 };
+            saveQuestionToServer(state.index, state.attempts);   // حفظ السؤال في MySQL
         }
         showSolved();
         showFeedback(true, state.attempts === 1 ? 'ممتاز! إجابة صحيحة من أول مرة ⭐' : 'أحسنت! إجابة صحيحة');
@@ -610,6 +611,28 @@ function loadProgress() {
     } catch (error) {
         return {};
     }
+}
+
+/* حفظ كل سؤال يُحل في قاعدة البيانات (php/save-progress.php عبر js/progress-client.js).
+   هذا ما يجعل النجوم والمستوى تظهر في الصفحة الرئيسية والملف الشخصي.
+   كل سؤال = وحدة مستقلة = نجمة واحدة (مثل دروس الرياضيات). */
+function saveQuestionToServer(index, attempts) {
+    if (!window.BatbootProgress || typeof window.BatbootProgress.save !== 'function') {
+        console.warn('[Batboot lesson] progress-client.js غير مضاف لهذه الصفحة، لن يُحفظ التقدم في الحساب.');
+        return;
+    }
+    window.BatbootProgress.save({
+        subject_code: SUBJECT,                              // مثل arabic-letters
+        lesson_code: SUBJECT + '-level-' + LEVEL.levelId,   // مثل arabic-letters-level-1
+        unit_key: 'question-' + (index + 1),
+        correct_answers: 1,
+        attempts: Math.max(1, attempts),
+        first_try_correct: attempts === 1 ? 1 : 0,
+        retry_correct: attempts > 1 ? 1 : 0,
+        is_completed: 1
+    }).catch((error) => {
+        console.error('[Batboot lesson] لم يُحفظ تقدم السؤال:', error);
+    });
 }
 
 function saveLevelDone(stars) {

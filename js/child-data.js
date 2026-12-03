@@ -101,11 +101,15 @@
             strong.textContent = p.levelPercent + '%';
             var label = strong.parentNode;                      // <p><strong>45%</strong> من المستوى</p>
             if (label && label.lastChild && label.lastChild.nodeType === Node.TEXT_NODE) {
-                label.lastChild.textContent = ' من المستوى ' + p.currentLevel;
+                label.lastChild.textContent = ' نحو المستوى ' + (p.currentLevel + 1);
             }
         }
         var bar = $('.progress-card progress');
         if (bar) { bar.max = 100; bar.value = p.levelPercent; bar.textContent = p.levelPercent + '%'; }
+        // المستوى والنجوم في أسفل الصفحة الرئيسية
+        setText('#home_level', p.currentLevel);
+        setText('#home_stars', p.totalStars);
+
         var card = $('.progress-card');
         if (card) { card.title = p.totalStars + ' نجمة • ' + (p.totalPoints || 0) + ' نقطة • المستوى ' + p.currentLevel; }
 
