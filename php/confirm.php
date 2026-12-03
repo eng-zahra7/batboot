@@ -12,8 +12,8 @@
 
 declare(strict_types=1);
 
-require_once __DIR__ . '/helpers.php';
-require_once __DIR__ . '/db.php';
+// auth.php يحمّل helpers.php و db.php ويعرّف table_columns() المستخدمة أدناه.
+require_once __DIR__ . '/auth.php';
 
 start_registration_session();
 
