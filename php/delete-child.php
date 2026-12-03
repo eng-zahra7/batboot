@@ -44,9 +44,24 @@ try {
 
     $pdo->beginTransaction();
 
+    // تسجيل أن الحساب سبق أن أضاف طفلًا قبل حذفه.
+    // هذا مهم خصوصًا عند حذف آخر طفل؛ حتى يستطيع ولي الأمر تسجيل الدخول
+    // لاحقًا والعودة إلى واجهة إضافة طفل بدل أن يبقى عالقًا في صفحة الدخول.
+    $parentColumns = table_columns($pdo, 'parents');
+    if (isset($parentColumns['has_had_child'])) {
+        $parentPk = pk_column($pdo, 'parents');
+        $markHistory = $pdo->prepare(
+            "UPDATE parents SET has_had_child = 1 WHERE `{$parentPk}` = :parent_id"
+        );
+        $markHistory->execute([':parent_id' => $parentId]);
+    }
+
     // حذف بيانات الطفل التابعة أولًا لضمان عدم بقاء تقدم أو إنجازات يتيمة.
     $deleteLesson = $pdo->prepare('DELETE FROM child_lesson_progress WHERE child_id = :child_id');
     $deleteLesson->execute([':child_id' => (int)$childId]);
+
+    $deleteEnrolled = $pdo->prepare('DELETE FROM child_enrolled_lessons WHERE child_id = :child_id');
+    $deleteEnrolled->execute([':child_id' => (int)$childId]);
 
     $deleteAchievements = $pdo->prepare('DELETE FROM child_achievements WHERE child_id = :child_id');
     $deleteAchievements->execute([':child_id' => (int)$childId]);
@@ -66,21 +81,15 @@ try {
 
     $pdo->commit();
 
-    // حسب المطلوب: بعد حذف الطفل ننهي جلسة ولي الأمر ونعيده لتسجيل الدخول.
-    $_SESSION = [];
-    if (ini_get('session.use_cookies')) {
-        $cookie = session_get_cookie_params();
-        setcookie(session_name(), '', [
-            'expires' => time() - 42000,
-            'path' => $cookie['path'],
-            'domain' => $cookie['domain'],
-            'secure' => $cookie['secure'],
-            'httponly' => $cookie['httponly'],
-            'samesite' => $cookie['samesite'] ?? 'Lax',
-        ]);
+    // إبقاء ولي الأمر داخل حسابه. إذا بقي أطفال نختار طفلًا آخر؛ وإذا لم يبقَ
+    // أي طفل نوجّهه إلى شاشة إضافة طفل جديدة مع بقاء جلسة ولي الأمر.
+    $remaining = parent_children($pdo, $parentId);
+    if ($remaining) {
+        $_SESSION['child_id'] = (int)$remaining[0]['id'];
+        delete_child_redirect('../edit-profile.html');
     }
-    session_destroy();
-    delete_child_redirect();
+    unset($_SESSION['child_id']);
+    delete_child_redirect('../add-child.html');
 } catch (Throwable $e) {
     if ($pdo->inTransaction()) {
         $pdo->rollBack();

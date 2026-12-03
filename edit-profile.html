@@ -72,11 +72,18 @@
                     <li><a href="edit-profile.html" class="side-link active" aria-current="page"><svg width="26" height="26" aria-hidden="true"><use href="#i-user"/></svg>معلوماتي</a></li>
                     <li><a href="achievements.html" class="side-link"><svg width="26" height="26" aria-hidden="true"><use href="#i-trophy"/></svg>إنجازاتي</a></li>
                     <li><a href="php/logout.php" class="side-link"><svg width="26" height="26" aria-hidden="true"><use href="#i-logout"/></svg>تسجيل الخروج</a></li>
+                    <li><button type="button" class="side-link" id="show_add_child_button"><svg width="26" height="26" aria-hidden="true"><use href="#i-user"/></svg>إضافة طفل</button></li>
                     <li>
-                        <!-- حذف الحساب: نموذج POST مستقل ليرتبط لاحقًا بملف PHP -->
-                        <form method="post" action="delete-child.php" class="delete-form">
-                            <input type="hidden" name="child_id" value="">
-                            <button type="submit" class="side-link side-danger"><svg width="26" height="26" aria-hidden="true"><use href="#i-trash"/></svg>حذف الحساب</button>
+                        <form method="post" action="php/delete-child.php" class="delete-form" id="delete_child_form">
+                            <input type="hidden" name="child_id" id="delete_child_id" value="">
+                            <input type="hidden" name="csrf_token" id="delete_child_csrf" value="">
+                            <button type="submit" class="side-link side-danger"><svg width="26" height="26" aria-hidden="true"><use href="#i-trash"/></svg>حذف حساب الطفل</button>
+                        </form>
+                    </li>
+                    <li>
+                        <form method="post" action="php/delete-parent.php" class="delete-form" id="delete_parent_form">
+                            <input type="hidden" name="csrf_token" id="delete_parent_csrf" value="">
+                            <button type="submit" class="side-link side-danger"><svg width="26" height="26" aria-hidden="true"><use href="#i-trash"/></svg>حذف حساب ولي الأمر</button>
                         </form>
                     </li>
                 </ul>
@@ -195,6 +202,32 @@
             <figure class="edit-mascot">
                 <img src="rec/Cheerful Duckling Sticker with Pencil.png" alt="بطبوط يحمل قلمًا ويرتدي حقيبته الزرقاء" width="320" height="400">
             </figure>
+        </section>
+
+
+        <section class="add-child-modal" aria-labelledby="add-child-title" id="add-child-section" hidden>
+            <div class="add-child-dialog">
+                <button type="button" class="add-child-close" id="close_add_child_button" aria-label="إغلاق">×</button>
+            <h2 id="add-child-title">إضافة طفل</h2>
+            <p>أضف طفلًا جديدًا إلى حساب ولي الأمر. سيبدأ تقدمه ونجومه من الصفر.</p>
+            <form id="add_child_form" class="edit-form" method="post" action="php/add-child.php">
+                <input type="hidden" name="csrf_token" id="add_child_csrf" value="">
+                <label for="new_child_name">اسم الطفل</label>
+                <input id="new_child_name" name="children[0][name]" type="text" minlength="2" maxlength="30" required>
+                <label for="new_child_birthdate">تاريخ الميلاد</label>
+                <input id="new_child_birthdate" name="children[0][birthdate]" type="date" required>
+                <label for="new_child_gender">الجنس</label>
+                <select id="new_child_gender" name="children[0][gender]" required>
+                    <option value="">اختر</option><option value="boy">ولد</option><option value="girl">بنت</option>
+                </select>
+                <label for="new_child_language">اللغة المفضلة</label>
+                <select id="new_child_language" name="children[0][language]" required>
+                    <option value="">اختر</option><option value="ar">العربية</option><option value="en">الإنجليزية</option>
+                </select>
+                <button type="submit" class="btn-save">إضافة الطفل</button>
+                <p id="add_child_message" role="status" aria-live="polite" hidden></p>
+            </form>
+            </div>
         </section>
     </main>
 

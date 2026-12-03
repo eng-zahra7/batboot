@@ -126,6 +126,12 @@
         var main = $('.profile-main');
         if (main) { main.setAttribute('data-child-id', String(c.id)); }
 
+        // تقرير PDF متاح فقط للحساب المسجل بصفة ولي أمر.
+        var reportActions = $('#report-actions');
+        if (reportActions) {
+            reportActions.hidden = data.parentRelationship !== 'guardian';
+        }
+
         setText('#child_name', c.name);
         setText('#info_name', c.name);
         setText('#current_level', p.currentLevel);
@@ -142,35 +148,73 @@
         setText('#gender', GENDER_LABEL[c.gender] || '');
         setText('#preferred_language', LANGUAGE_LABEL[c.language] || '');
 
-        // النسب مشتقة من سجلات MySQL الفعلية. لا تُقرأ من localStorage.
-        var stats = data.statistics || {};
-        var by = stats.bySubject || {};
-        var courseUnits = {
-            math: (by.addition ? by.addition.completedUnits : 0) + (by.subtraction ? by.subtraction.completedUnits : 0),
-            arabic: ['arabic-letters','arabic-words','arabic-sentences'].reduce(function(n,k){return n+(by[k]?by[k].completedUnits:0);},0),
-            english: ['english-letters','english-words','english-sentences'].reduce(function(n,k){return n+(by[k]?by[k].completedUnits:0);},0)
-        };
-        // تعرض الصفحة عدد الوحدات المسجلة من مجموع الوحدات المسجلة في المادة؛
-        // عند عدم وجود أي وحدة تكون النسبة صفرًا بدل قيمة تجريبية.
+        // عرض الكورسات المسجلة فقط، مع عدد الأنشطة المكتملة من إجمالي أنشطة الكورس.
+        var courses = data.courseProgress || {};
         document.querySelectorAll('.course-card').forEach(function (li) {
             var id = li.getAttribute('data-course-id');
-            var units = courseUnits[id] || 0;
+            var course = courses[id] || { enrolledCourses: 0, completedUnits: 0, totalUnits: 0, percent: 0 };
             var pr = li.querySelector('progress');
             var pc = li.querySelector('.course-percent');
-            var pct = units > 0 ? 100 : 0;
-            if (pr) { pr.value = pct; pr.max = 100; pr.textContent = pct + '%'; }
-            if (pc) { pc.textContent = pct + '%'; }
-            li.setAttribute('data-completed-units', String(units));
+            var countText = course.completedUnits + ' / ' + course.totalUnits + ' نشاط';
+            var pct = Number(course.percent || 0);
+            li.hidden = Number(course.enrolledCourses || 0) === 0;
+            if (pr) {
+                pr.value = pct;
+                pr.max = 100;
+                pr.textContent = pct + '%';
+                pr.setAttribute('aria-label', 'إنجاز ' + countText);
+            }
+            if (pc) { pc.textContent = countText + ' • ' + pct + '%'; }
+            li.setAttribute('data-completed-units', String(course.completedUnits || 0));
+            li.setAttribute('data-total-units', String(course.totalUnits || 0));
         });
+
     }
 
     /* ---------- تعديل الملف الشخصي ---------- */
     function renderEdit(data) {
         var c = data.child, p = data.progress;
         var form = $('#edit_profile_form');
+        var addSection = $('#add-child-section');
+        if (addSection) addSection.hidden = true;
+        var showAddChild = $('#show_add_child_button');
+        var closeAddChild = $('#close_add_child_button');
+        if (showAddChild) showAddChild.hidden = data.parentRelationship !== 'guardian';
+        if (showAddChild && addSection) showAddChild.addEventListener('click', function() { addSection.hidden = false; });
+        if (closeAddChild && addSection) closeAddChild.addEventListener('click', function() { addSection.hidden = true; });
+        if (addSection) addSection.addEventListener('click', function(ev) { if (ev.target === addSection) addSection.hidden = true; });
         if (!form) { return; }
 
         form.elements['child_id'].value = String(c.id);
+        var deleteChildId = $('#delete_child_id');
+        if (deleteChildId) deleteChildId.value = String(c.id);
+        ['delete_child_csrf','delete_parent_csrf','add_child_csrf'].forEach(function(id) {
+            var node = document.getElementById(id); if (node) node.value = csrfToken;
+        });
+        var deleteChildForm = $('#delete_child_form');
+        if (deleteChildForm) deleteChildForm.addEventListener('submit', function(ev) {
+            if (!window.confirm('هل أنت متأكد من حذف حساب هذا الطفل؟ سيتم حذف تقدمه ونجومه وإنجازاته نهائيًا.')) ev.preventDefault();
+        });
+        var deleteParentForm = $('#delete_parent_form');
+        if (deleteParentForm) deleteParentForm.addEventListener('submit', function(ev) {
+            if (!window.confirm('تأكيد حذف حساب ولي الأمر؟ سيتم حذف جميع الأطفال وبيانات تقدمهم نهائيًا ولا يمكن التراجع عن ذلك.')) ev.preventDefault();
+        });
+        var addChildForm = $('#add_child_form');
+        if (addChildForm) addChildForm.addEventListener('submit', function(ev) {
+            ev.preventDefault();
+            var submit = addChildForm.querySelector('[type="submit"]');
+            var message = $('#add_child_message');
+            if (submit) submit.disabled = true;
+            var fd = new FormData(addChildForm);
+            request('php/add-child.php', {method:'POST', body:fd}).then(function(res) {
+                if (message) { message.hidden=false; message.textContent=res.message || (res.ok?'تمت الإضافة':'تعذرت الإضافة'); }
+                if (res.ok) window.location.href = res.redirect || 'main-page.html';
+                else if (submit) submit.disabled=false;
+            }).catch(function() {
+                if (message) { message.hidden=false; message.textContent='تعذر الاتصال بالخادم.'; }
+                if (submit) submit.disabled=false;
+            });
+        });
         form.elements['child_name'].value = c.name;
         form.elements['birth_date'].value = c.birthDate;
         form.elements['gender'].value = (c.gender === 'girl') ? 'female' : 'male';   // قيم القائمة في الصفحة: male / female
@@ -239,6 +283,19 @@
 
     if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', start); }
     else { start(); }
+
+    // بعد كل حفظ ناجح، حدّث الملف الشخصي والكورسات من MySQL دون إعادة تحميل الصفحة.
+    function refreshProgressView() {
+        if (!$('.profile-main') && !$('.home-page')) return;
+        request(API.me).then(function (data) {
+            if (!data.ok) return;
+            if ($('.home-page')) renderMain(data);
+            if ($('.profile-main')) renderProfile(data);
+        }).catch(function (error) {
+            console.error('[Batboot] تعذر تحديث لوحة الطفل بعد الحفظ:', error);
+        });
+    }
+    window.addEventListener('batboot:progress-saved', refreshProgressView);
 
     // زر الرجوع قد يعرض نسخة من الذاكرة: نعيد التحميل ليُتحقق من الجلسة من جديد
     window.addEventListener('pageshow', function (event) { if (event.persisted) { window.location.reload(); } });

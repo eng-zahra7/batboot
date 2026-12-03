@@ -26,11 +26,42 @@ if ($method === 'GET') {
     if (!is_ajax()) {
         redirect_to(REG_PAGES['login']);
     }
+
+    // إذا كانت هناك جلسة سابقة، نحدد الوجهة بحسب وجود أطفال الحساب.
+    // لا نرسل حسابًا سبق أن حذف آخر طفل إلى الصفحة الرئيسية.
+    $activeParentId = session_parent_id();
+    $alreadyLoggedIn = false;
+    $activeRedirect = LOGIN_HOME;
+
+    if ($activeParentId !== null) {
+        $activeChildren = parent_children($pdo, $activeParentId);
+        if ($activeChildren) {
+            $_SESSION['child_id'] = (int) $activeChildren[0]['id'];
+            $alreadyLoggedIn = true;
+            $activeRedirect = LOGIN_HOME;
+        } else {
+            unset($_SESSION['child_id']);
+            $activePk = pk_column($pdo, 'parents');
+            $activeColumns = table_columns($pdo, 'parents');
+            if (isset($activeColumns['has_had_child'])) {
+                $history = $pdo->prepare(
+                    "SELECT has_had_child FROM parents WHERE `{$activePk}` = :id LIMIT 1"
+                );
+                $history->execute([':id' => $activeParentId]);
+                $alreadyAddedChild = (int) $history->fetchColumn() === 1;
+                if ($alreadyAddedChild) {
+                    $alreadyLoggedIn = true;
+                    $activeRedirect = 'add-child.html';
+                }
+            }
+        }
+    }
+
     json_out([
         'ok'       => true,
         'csrf'     => csrf_token(),
-        'loggedIn' => session_parent_id() !== null,
-        'redirect' => LOGIN_HOME,
+        'loggedIn' => $alreadyLoggedIn,
+        'redirect' => $activeRedirect,
     ]);
 }
 
@@ -73,9 +104,12 @@ if ($name === '' || $loginId === '' || $password === '' || strlen($password) > 7
 
 /* ---------- البحث بالبريد (إن وُجدت @) أو برقم الجوال ---------- */
 $pk = pk_column($pdo, 'parents');
+$parentColumns = table_columns($pdo, 'parents');
+$hasHistoryColumn = isset($parentColumns['has_had_child']);
+$historySelect = $hasHistoryColumn ? 'has_had_child' : '0 AS has_had_child';
 $column = (strpos($loginId, '@') !== false) ? 'email' : 'phone';
 $stmt = $pdo->prepare(
-    "SELECT `{$pk}` AS id, full_name, password FROM parents WHERE {$column} = :login_id LIMIT 5"
+    "SELECT `{$pk}` AS id, full_name, password, {$historySelect} FROM parents WHERE `{$column}` = :login_id LIMIT 5"
 );
 $stmt->execute([':login_id' => $loginId]);
 
@@ -100,8 +134,21 @@ session_regenerate_id(true);
 unset($_SESSION['reg'], $_SESSION['csrf'], $_SESSION['login_fails'], $_SESSION['login_lock_until'], $_SESSION['child_id']);
 $_SESSION['parent_id'] = (int) $matched['id'];
 
-// تحديد الطفل الحالي (أول طفل) والتحقق من ارتباطه بولي الأمر
-current_child($pdo, (int) $matched['id']);
+// تحديد الطفل الحالي. لا نوجّه المستخدم لإضافة طفل إلا إذا كان لديه طفل سابقًا
+// ثم حذف آخر طفل؛ الحساب الذي لم يسبق أن أضاف طفلًا لا يُجبر على هذه الشاشة.
+$parentId = (int) $matched['id'];
+$childrenNow = parent_children($pdo, $parentId);
+if ($childrenNow) {
+    $_SESSION['child_id'] = (int) $childrenNow[0]['id'];
+    // تحديث العلامة للحسابات القديمة التي لديها أطفال بالفعل.
+    if ($hasHistoryColumn) {
+        $mark = $pdo->prepare('UPDATE parents SET has_had_child = 1 WHERE `' . $pk . '` = :id');
+        $mark->execute([':id' => $parentId]);
+    }
+} else {
+    unset($_SESSION['child_id']);
+}
+$needsChildAfterDeletion = (!$childrenNow && (int)($matched['has_had_child'] ?? 0) === 1);
 
 // إعادة التجزئة تلقائيًا إذا تغيّرت خوارزمية PHP الافتراضية (دون تخزين كلمة السر نفسها)
 if (password_needs_rehash((string) $matched['password'], PASSWORD_DEFAULT)) {
@@ -109,4 +156,5 @@ if (password_needs_rehash((string) $matched['password'], PASSWORD_DEFAULT)) {
     $upd->execute([':p' => password_hash($password, PASSWORD_DEFAULT), ':id' => (int) $matched['id']]);
 }
 
-reply(['ok' => true, 'redirect' => LOGIN_HOME], 200, LOGIN_HOME, REG_PAGES['login']);
+$loginRedirect = $needsChildAfterDeletion ? 'add-child.html' : LOGIN_HOME;
+reply(['ok' => true, 'redirect' => $loginRedirect], 200, $loginRedirect, REG_PAGES['login']);

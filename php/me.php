@@ -21,19 +21,27 @@ $parentId = require_parent_json($pdo);
 $child = current_child($pdo, $parentId);
 
 if ($child === null) {
-    // لا يوجد ملف طفل مرتبط بالحساب: إنهاء الجلسة وإرجاع المستخدم لتسجيل الدخول.
-    $_SESSION = [];
-    if (ini_get('session.use_cookies')) {
-        $params = session_get_cookie_params();
-        setcookie(session_name(), '', time() - 42000, $params['path'], $params['domain'],
-            $params['secure'], $params['httponly']);
+    // لا نحذف جلسة ولي الأمر إذا لم يبقَ أطفال؛ فقد حذف آخر طفل ويحتاج
+    // إلى إضافة طفل جديد دون إعادة تسجيل الدخول.
+    unset($_SESSION['child_id']);
+    $parentPk = pk_column($pdo, 'parents');
+    $parentColumns = table_columns($pdo, 'parents');
+    $needsAddChild = false;
+    if (isset($parentColumns['has_had_child'])) {
+        $history = $pdo->prepare(
+            "SELECT has_had_child FROM parents WHERE `{$parentPk}` = :id LIMIT 1"
+        );
+        $history->execute([':id' => $parentId]);
+        $needsAddChild = (int) $history->fetchColumn() === 1;
     }
-    session_destroy();
+
     json_out([
         'ok'       => false,
-        'message'  => 'الحساب غير موجود أو لا يوجد طفل مرتبط به. سجّل الدخول مرة أخرى.',
-        'redirect' => REG_PAGES['login'],
-    ], 401);
+        'message'  => $needsAddChild
+            ? 'لا يوجد أطفال مرتبطون بهذا الحساب. أضف طفلًا للمتابعة.'
+            : 'لا يوجد طفل مرتبط بهذا الحساب.',
+        'redirect' => $needsAddChild ? 'add-child.html' : REG_PAGES['login'],
+    ], 409);
 }
 
 $childId = (int)$child['id'];
@@ -95,6 +103,57 @@ $summary['learnedNumbers'] = (int)($learnedCounts['learned_numbers'] ?? 0);
 $summary['learnedArabicLetters'] = (int)($learnedCounts['learned_arabic_letters'] ?? 0);
 $summary['learnedEnglishLetters'] = (int)($learnedCounts['learned_english_letters'] ?? 0);
 
+// الكورسات المسجلة للطفل ونسبة إنجاز الأنشطة داخل كل كورس.
+$courseCatalog = [
+    'arabic-letters' => ['category' => 'arabic', 'subject' => 'arabic-letters', 'total' => 4],
+    'arabic-words' => ['category' => 'arabic', 'subject' => 'arabic-words', 'total' => 4],
+    'arabic-sentences' => ['category' => 'arabic', 'subject' => 'arabic-sentences', 'total' => 4],
+    'english-letters' => ['category' => 'english', 'subject' => 'english-letters', 'total' => 4],
+    'english-words' => ['category' => 'english', 'subject' => 'english-words', 'total' => 4],
+    'english-sentences' => ['category' => 'english', 'subject' => 'english-sentences', 'total' => 4],
+    'numbers' => ['category' => 'math', 'subject' => 'numbers', 'total' => 10],
+    'addition' => ['category' => 'math', 'subject' => 'addition', 'total' => 15],
+    'subtraction' => ['category' => 'math', 'subject' => 'subtraction', 'total' => 15],
+];
+$enrollStmt = $pdo->prepare(
+    'SELECT lesson_code, enrolled_at FROM child_enrolled_lessons
+     WHERE child_id = :child ORDER BY enrolled_at ASC, enrollment_id ASC'
+);
+$enrollStmt->execute([':child' => $childId]);
+$enrolledRows = $enrollStmt->fetchAll();
+$courseProgress = [
+    'arabic' => ['enrolledCourses' => 0, 'completedUnits' => 0, 'totalUnits' => 0, 'percent' => 0],
+    'english' => ['enrolledCourses' => 0, 'completedUnits' => 0, 'totalUnits' => 0, 'percent' => 0],
+    'math' => ['enrolledCourses' => 0, 'completedUnits' => 0, 'totalUnits' => 0, 'percent' => 0],
+];
+$enrolledCourses = [];
+foreach ($enrolledRows as $enrollment) {
+    $code = (string)$enrollment['lesson_code'];
+    if (!isset($courseCatalog[$code])) continue;
+    $meta = $courseCatalog[$code];
+    $subjectStats = $summary['bySubject'][$meta['subject']] ?? ['completedUnits' => 0];
+    $completedUnits = min((int)$meta['total'], (int)$subjectStats['completedUnits']);
+    $totalUnits = (int)$meta['total'];
+    $percent = $totalUnits > 0 ? (int)round($completedUnits / $totalUnits * 100) : 0;
+    $enrolledCourses[] = [
+        'courseCode' => $code,
+        'category' => $meta['category'],
+        'completedUnits' => $completedUnits,
+        'totalUnits' => $totalUnits,
+        'percent' => $percent,
+        'enrolledAt' => $enrollment['enrolled_at'],
+    ];
+    $courseProgress[$meta['category']]['enrolledCourses']++;
+    $courseProgress[$meta['category']]['completedUnits'] += $completedUnits;
+    $courseProgress[$meta['category']]['totalUnits'] += $totalUnits;
+}
+foreach ($courseProgress as &$courseSummary) {
+    $courseSummary['percent'] = $courseSummary['totalUnits'] > 0
+        ? (int)round($courseSummary['completedUnits'] / $courseSummary['totalUnits'] * 100)
+        : 0;
+}
+unset($courseSummary);
+
 $achievementStmt = $pdo->prepare(
     'SELECT a.achievement_code, a.title, a.description, a.icon, ca.earned_at
      FROM child_achievements ca
@@ -105,13 +164,21 @@ $achievementStmt = $pdo->prepare(
 $achievementStmt->execute([':child' => $childId]);
 $earnedAchievements = $achievementStmt->fetchAll();
 
+$parentPk = pk_column($pdo, 'parents');
+$parentRelationStmt = $pdo->prepare("SELECT relationship FROM parents WHERE `{$parentPk}` = :parent LIMIT 1");
+$parentRelationStmt->execute([':parent' => $parentId]);
+$parentRelationship = (string)($parentRelationStmt->fetchColumn() ?: '');
+
 json_out([
     'ok' => true,
+    'parentRelationship' => $parentRelationship,
     'csrf' => csrf_token(),
     'child' => public_child($child),
     'children' => array_map('public_child', parent_children($pdo, $parentId)),
     'progress' => child_progress($pdo, $childId),
     'lessonProgress' => $lessonRows,
     'statistics' => $summary,
+    'enrolledCourses' => $enrolledCourses,
+    'courseProgress' => $courseProgress,
     'achievements' => $earnedAchievements,
 ]);

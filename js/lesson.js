@@ -427,9 +427,9 @@ function pick(value, extra) {
 }
 
 /* ---------- 8) التحقق من الإجابة ---------- */
-function checkAnswer() {
+async function checkAnswer() {
     const q = current().question;
-    if (!state.selected) return;
+    if (!state.selected || state.saving) return;
 
     state.attempts++;
     const correct = state.selected === q.answer;
@@ -438,11 +438,23 @@ function checkAnswer() {
     ui.page.dataset.isCorrect = String(correct);
 
     if (correct) {
-        state.solved = true;
         if (!state.results[state.index]?.solved) {
+            state.saving = true;
+            ui.checkBtn.disabled = true;
+            showFeedback(true, 'إجابة صحيحة! جارٍ حفظ تقدمك…');
+            try {
+                await saveQuestionToServer(state.index, state.attempts);
+            } catch (error) {
+                console.error('[Batboot lesson] لم يُحفظ تقدم السؤال:', error);
+                state.saving = false;
+                ui.checkBtn.disabled = false;
+                showFeedback(false, 'إجابتك صحيحة، لكن تعذّر حفظ التقدم. اضغط تحقق مرة أخرى للمحاولة.');
+                return;
+            }
             state.results[state.index] = { solved: true, firstTry: state.attempts === 1 };
-            saveQuestionToServer(state.index, state.attempts);   // حفظ السؤال في MySQL
+            state.saving = false;
         }
+        state.solved = true;
         showSolved();
         showFeedback(true, state.attempts === 1 ? 'ممتاز! إجابة صحيحة من أول مرة ⭐' : 'أحسنت! إجابة صحيحة');
         speak(itemText(current()));
@@ -618,20 +630,17 @@ function loadProgress() {
    كل سؤال = وحدة مستقلة = نجمة واحدة (مثل دروس الرياضيات). */
 function saveQuestionToServer(index, attempts) {
     if (!window.BatbootProgress || typeof window.BatbootProgress.save !== 'function') {
-        console.warn('[Batboot lesson] progress-client.js غير مضاف لهذه الصفحة، لن يُحفظ التقدم في الحساب.');
-        return;
+        return Promise.reject(new Error('خدمة حفظ التقدم غير جاهزة'));
     }
-    window.BatbootProgress.save({
-        subject_code: SUBJECT,                              // مثل arabic-letters
-        lesson_code: SUBJECT + '-level-' + LEVEL.levelId,   // مثل arabic-letters-level-1
+    return window.BatbootProgress.save({
+        subject_code: SUBJECT,
+        lesson_code: SUBJECT + '-level-' + LEVEL.levelId,
         unit_key: 'question-' + (index + 1),
         correct_answers: 1,
         attempts: Math.max(1, attempts),
         first_try_correct: attempts === 1 ? 1 : 0,
         retry_correct: attempts > 1 ? 1 : 0,
         is_completed: 1
-    }).catch((error) => {
-        console.error('[Batboot lesson] لم يُحفظ تقدم السؤال:', error);
     });
 }
 

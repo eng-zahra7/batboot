@@ -14,6 +14,33 @@ const DATA = JSON.parse(document.getElementById('quiz-data').textContent);
 const QUESTIONS = DATA.questions;
 const SUBJECTS = DATA.subjects;
 const LESSONS = DATA.lessons;
+const PLACEMENT_STATUS_API = 'php/placement-status.php';
+let placementCsrf = '';
+
+async function loadPlacementCsrf() {
+    try {
+        const response = await fetch(PLACEMENT_STATUS_API, { credentials: 'same-origin', cache: 'no-store', headers: { Accept: 'application/json' } });
+        const data = await response.json();
+        if (response.ok && data.ok) placementCsrf = data.csrf || '';
+    } catch (error) { console.warn('تعذّر تجهيز حفظ اختبار المستوى:', error); }
+}
+
+async function savePlacementCompletion(total) {
+    if (!placementCsrf) return;
+    const body = new FormData();
+    body.append('total_score', String(total));
+    body.append('csrf_token', placementCsrf);
+    try {
+        let response = await fetch(PLACEMENT_STATUS_API, { method: 'POST', body, credentials: 'same-origin', cache: 'no-store', headers: { Accept: 'application/json', 'X-Requested-With': 'fetch' } });
+        let data = await response.json();
+        if (response.status === 403 && data.csrf) {
+            placementCsrf = data.csrf; body.set('csrf_token', placementCsrf);
+            response = await fetch(PLACEMENT_STATUS_API, { method: 'POST', body, credentials: 'same-origin', cache: 'no-store', headers: { Accept: 'application/json', 'X-Requested-With': 'fetch' } });
+            data = await response.json();
+        }
+        if (!response.ok || !data.ok) console.error('لم يتم حفظ حالة الاختبار:', data.message);
+    } catch (error) { console.error('تعذّر حفظ حالة الاختبار:', error); }
+}
 
 /* ---------- 2) عناصر الصفحة ---------- */
 const $ = (selector) => document.querySelector(selector);
@@ -422,7 +449,7 @@ function levelFor(score) {
     return { label: 'لنبدأ معًا', note: 'سنبدأ من الأساسيات خطوة بخطوة.', className: 'lvl-start' };
 }
 
-function showResult() {
+async function showResult() {
     const total = state.results.filter((r) => r.correct).length;
     const scores = {};
     Object.keys(SUBJECTS).forEach((key) => {
@@ -474,6 +501,7 @@ function showResult() {
     ui.main.dataset.totalScore = total;
     ui.main.dataset.testDate = new Date().toISOString().slice(0, 10);
     ui.resultsInput.value = JSON.stringify({ scores, total, answers: state.results });
+    await savePlacementCompletion(total);
 
     renderEnrollment();
     showScreen(ui.result);
@@ -715,6 +743,7 @@ ui.muteBtn.addEventListener('click', () => {
 });
 
 loadEnrollment();
+loadPlacementCsrf();
 
 if ('speechSynthesis' in window) {
     window.speechSynthesis.onvoiceschanged = () => window.speechSynthesis.getVoices();

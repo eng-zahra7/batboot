@@ -291,3 +291,23 @@
         transition: none;
     }
 }
+
+
+/* اختبار تحديد المستوى بجانب عنوان دروسي */
+.placement-test-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    margin-inline-start: auto;
+    padding: .55rem 1rem;
+    border-radius: 999px;
+    background: #fff4cf;
+    color: #8a5a00;
+    border: 1px solid #ffd45c;
+    font-weight: 800;
+    text-decoration: none;
+    white-space: nowrap;
+    transition: transform .2s, background .2s;
+}
+.placement-test-link:hover { background: #ffe7a0; transform: translateY(-2px); }
+@media (max-width: 520px) { .placement-test-link { padding: .45rem .65rem; font-size: .85rem; } }

@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>بطبوط | إضافة طفل</title>
+<link rel="stylesheet" href="css/main-style.css">
+<link rel="stylesheet" href="css/edit-profile.css">
+<script src="js/add-child.js" defer></script>
+</head>
+<body class="edit-profile-page">
+<main class="edit-main">
+<section class="edit-card" style="width: min(850px, 90vw); max-width: 850px; margin: 4rem auto; padding: 2.5rem;"><h1>لا يوجد أطفال في بطبوط</h1>
+<p>هل ترغب في إضافة طفل إلى حساب ولي الأمر؟</p>
+<form id="add_child_form" class="edit-form">
+<input type="hidden" name="csrf_token" id="add_child_csrf">
+<label for="new_child_name">اسم الطفل</label>
+<input id="new_child_name" name="children[0][name]" type="text" minlength="2" maxlength="30" required>
+<label for="new_child_birthdate">تاريخ الميلاد</label>
+<input id="new_child_birthdate" name="children[0][birthdate]" type="date" required>
+<label for="new_child_gender">الجنس</label>
+<select id="new_child_gender" name="children[0][gender]" required><option value="">اختر</option><option value="boy">ولد</option><option value="girl">بنت</option></select>
+<label for="new_child_language">اللغة المفضلة</label>
+<select id="new_child_language" name="children[0][language]" required><option value="">اختر</option><option value="ar">العربية</option><option value="en">الإنجليزية</option></select>
+<button type="submit" class="btn-save">إضافة الطفل</button>
+<p id="add_child_message" role="status" aria-live="polite" hidden></p>
+</form>
+<a href="php/logout.php">تسجيل الخروج</a>
+</section></main>
+</body></html>

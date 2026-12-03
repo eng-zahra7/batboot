@@ -232,10 +232,9 @@
 
     function saveQuestionToDatabase(levelNumber, question, mistakes) {
         if (!window.BatbootProgress || typeof window.BatbootProgress.save !== 'function') {
-            setBubble('تعذر الاتصال بنظام حفظ التقدم. حدّث الصفحة وحاول مرة أخرى.', 'retry');
-            return;
+            return Promise.reject(new Error('خدمة حفظ التقدم غير جاهزة'));
         }
-        window.BatbootProgress.save({
+        return window.BatbootProgress.save({
             subject_code: 'subtraction',
             lesson_code: 'subtraction-level-' + levelNumber,
             unit_key: 'question-' + pairKey(question),
@@ -244,9 +243,6 @@
             first_try_correct: mistakes === 0 ? 1 : 0,
             retry_correct: mistakes > 0 ? 1 : 0,
             is_completed: 1
-        }).catch(function (error) {
-            console.error('[Batboot subtraction] question progress save failed:', error);
-            setBubble('أُجيبت المسألة، لكن لم يُحفظ تقدمها. تحقق من الاتصال ثم أعد المحاولة.', 'retry');
         });
     }
 
@@ -684,15 +680,25 @@
         if (ok) { handleCorrect(q); } else { handleWrong(q, sel); }
     }
 
-    function handleCorrect(q) {
+    async function handleCorrect(q) {
         var L = view.level;
         var lv = state.levels[L];
         var gain = view.practice ? 0 : (view.mistakes === 0 ? STARS_FIRST_TRY : STARS_RETRY);
         var levelDone;
 
         setBusy(true);
+        if (!view.practice) {
+            try {
+                await saveQuestionToDatabase(L, q, view.mistakes);
+            } catch (error) {
+                console.error('[Batboot {subject}] question progress save failed:', error);
+                view.solved = false;
+                setBusy(false);
+                setBubble('إجابتك صحيحة، لكن تعذّر حفظ التقدم. حاول التحقق مرة أخرى.', 'retry');
+                return;
+            }
+        }
         view.solved = true;
-        if (!view.practice) { saveQuestionToDatabase(L, q, view.mistakes); }
         $$('input[name="selected_answer"]', fieldset).forEach(function (i) { i.disabled = true; });
         showAnswer(answerOf(q), 'ok');
 

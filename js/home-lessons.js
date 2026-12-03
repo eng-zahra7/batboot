@@ -10,6 +10,7 @@
 (function () {
     const LESSONS = JSON.parse(document.getElementById('lessons-data').textContent);
     const API = 'php/enrollments.php';
+    const PLACEMENT_API = 'php/placement-status.php';
 
     const ui = {
         myList: document.getElementById('my-lessons'),
@@ -18,6 +19,7 @@
         otherList: document.getElementById('other-lessons'),
         otherEmpty: document.getElementById('other-empty'),
         status: document.getElementById('lessons-status'),
+        placementLink: document.getElementById('placement-test-link'),
         dialog: document.getElementById('remove-dialog'),
         dialogText: document.getElementById('remove-text')
     };
@@ -172,6 +174,20 @@
         }
     }
 
+    /* ---------- اختبار تحديد المستوى: يظهر فقط إذا لم يكتمل لهذا الطفل ---------- */
+    async function loadPlacementStatus() {
+        if (!ui.placementLink) return;
+        try {
+            const response = await fetch(PLACEMENT_API, { credentials: 'same-origin', cache: 'no-store', headers: { Accept: 'application/json' } });
+            const data = await response.json();
+            if (response.status === 401) return;
+            ui.placementLink.hidden = !(response.ok && data.ok && !data.completed);
+        } catch (error) {
+            console.warn('تعذّر التحقق من حالة اختبار المستوى:', error);
+            ui.placementLink.hidden = true;
+        }
+    }
+
     /* ---------- التحميل ---------- */
     async function load() {
         try {
@@ -185,4 +201,5 @@
     }
 
     load();
+    loadPlacementStatus();
 })();

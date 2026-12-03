@@ -80,10 +80,18 @@ try {
     $pdo->beginTransaction();
 
     // أولًا: ولي الأمر (كلمة السر مشفّرة مسبقًا بـ password_hash في المرحلة الأولى)
-    $insertParent = $pdo->prepare(
-        'INSERT INTO parents (full_name, email, password, phone, relationship, relationship_other)
-         VALUES (:full_name, :email, :password, :phone, :relationship, :relationship_other)'
-    );
+    $parentColumns = table_columns($pdo, 'parents');
+    if (isset($parentColumns['has_had_child'])) {
+        $insertParent = $pdo->prepare(
+            'INSERT INTO parents (full_name, email, password, phone, relationship, relationship_other, has_had_child)
+             VALUES (:full_name, :email, :password, :phone, :relationship, :relationship_other, 1)'
+        );
+    } else {
+        $insertParent = $pdo->prepare(
+            'INSERT INTO parents (full_name, email, password, phone, relationship, relationship_other)
+             VALUES (:full_name, :email, :password, :phone, :relationship, :relationship_other)'
+        );
+    }
     $insertParent->execute([
         ':full_name'          => $parent['name'],
         ':email'              => $parent['email'],
